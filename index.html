@@ -105,7 +105,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v16</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v17</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -932,7 +932,9 @@ async function decodeSit(code){
   let json;
   if(code[0]==='z'){const st=new Blob([unb64u(code.slice(1))]).stream().pipeThrough(new DecompressionStream('deflate-raw'));json=await new Response(st).text();}
   else json=new TextDecoder().decode(unb64u(code.slice(1)));
-  const d=JSON.parse(json);
+  return fromShared(JSON.parse(json));
+}
+function fromShared(d){
   return {id:'compartida',title:d.title||'',desc:d.desc||'',folder:null,court:Object.assign(makeCourt(),d.court),sym:Object.assign(clone(DEF_SYM),d.sym),objs:d.objs||[],frames:(d.frames&&d.frames.length?d.frames:[{pos:{},moves:{},note:''}]),created:Date.now(),updated:Date.now()};
 }
 function wrapText(t,max){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(w=>{if(!w)return;if((line+' '+w).trim().length>max){if(line)out.push(line);line=w;}else line=(line+' '+w).trim();});out.push(line);});while(out.length&&!out[out.length-1])out.pop();return out;}
@@ -965,7 +967,15 @@ function sheetPNG(sit){
 }
 const fileName=t=>(String(t||'jugada').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'jugada');
 async function shareSit(sit){
-  const link=location.href.split('#')[0].split('?')[0]+'#v='+await encodeSit(sit);
+  const base=location.href.split('#')[0].split('?')[0];let link=null;
+  const sy=window.__pzSync;
+  if(sy&&sy.state().user&&navigator.onLine!==false){
+    const t=document.createElement('div');t.className='toast';t.textContent='Preparando enlace…';document.body.appendChild(t);
+    try{if(!sit.shareId){sit.shareId=Array.from(crypto.getRandomValues(new Uint8Array(7)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');saveNow();}
+      await sy.publish(sit.shareId,JSON.stringify(shareable(sit)));link=base+'#j='+sit.shareId;}catch(e){}
+    t.remove();
+  }
+  if(!link)link=base+'#v='+await encodeSit(sit);
   const title=sit.title||'Jugada';
   const msg=`🏀 ${title}\nToca el enlace para ver la jugada animada:`;
   const row=(id,ic,t,sub,cls='')=>`<button class="srow ${cls}" data-s="${id}"><span class="sic">${ic}</span><span><b>${t}</b><small>${sub}</small></span></button>`;
@@ -1076,7 +1086,9 @@ document.addEventListener('keydown',e=>{
 });
 async function route(){
   const h=location.hash;
-  if(h.startsWith('#v=')){document.body.classList.add('recipient');try{openSit(await decodeSit(h.slice(3)),'view');}catch(e){$('#library').classList.add('hidden');$('#editor').classList.add('hidden');document.body.insertAdjacentHTML('beforeend','<div class="badlink"><b>El enlace no se puede abrir</b>Pide que te lo vuelvan a enviar completo.</div>');}return;}
+  if(h.startsWith('#v=')||h.startsWith('#j=')){document.body.classList.add('recipient');try{
+      if(h.startsWith('#j=')){const id=h.slice(3).replace(/[^a-z0-9]/gi,'');const r=await fetch('https://firestore.googleapis.com/v1/projects/alevin-a/databases/(default)/documents/compartidas/'+id);if(!r.ok)throw new Error('nf');const d=await r.json();openSit(fromShared(JSON.parse(d.fields.j.stringValue)),'view');}
+      else openSit(await decodeSit(h.slice(3)),'view');}catch(e){$('#library').classList.add('hidden');$('#editor').classList.add('hidden');document.body.insertAdjacentHTML('beforeend','<div class="badlink"><b>El enlace no se puede abrir</b>Pide que te lo vuelvan a enviar completo.</div>');}return;}
   if(document.body.classList.contains('recipient'))return;
   if(!window.__pzSync)import('./sync.js').catch(()=>{});
   if(S.view!=='library'||!S.sit)showLibrary();
