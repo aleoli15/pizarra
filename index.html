@@ -62,6 +62,8 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 @keyframes rise{to{opacity:1;transform:none}}
 #splash b{position:relative;font-size:32px;font-weight:800;letter-spacing:-.02em}
 #splash span{position:relative;font-size:16px;color:#a1a1a6}
+#splash .spsig{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));height:34px;opacity:0;animation:sigin .6s 1.3s ease forwards}
+@keyframes sigin{to{opacity:.6}}
 #splash.out{opacity:0;transform:scale(1.08);pointer-events:none;transition:opacity .55s ease,transform .7s cubic-bezier(.4,0,.2,1)}
 #splash.out .spi{transform:scale(.9);transition:transform .5s ease}
 @keyframes spl{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
@@ -69,7 +71,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 </style>
 </head>
 <body>
-<div id="splash"><svg class="spc v" viewBox="0 0 200 350" preserveAspectRatio="xMidYMid meet"><g stroke="#f28c28" stroke-opacity=".3" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" fill="none"><path vector-effect="non-scaling-stroke" pathLength="1" d="M20 30h160v290H20zM20 175h160"/><circle vector-effect="non-scaling-stroke" pathLength="1" cx="100" cy="175" r="22"/><path vector-effect="non-scaling-stroke" pathLength="1" d="M75 30v55h50V30M75 320v-55h50v55M38 30v30a62 62 0 0 0 124 0V30M38 320v-30a62 62 0 0 1 124 0v30"/></g></svg><svg class="spc h" viewBox="0 0 350 200" preserveAspectRatio="xMidYMid meet"><g stroke="#f28c28" stroke-opacity=".3" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" fill="none"><path vector-effect="non-scaling-stroke" pathLength="1" d="M30 20h290v160H30zM175 20v160"/><circle vector-effect="non-scaling-stroke" pathLength="1" cx="175" cy="100" r="22"/><path vector-effect="non-scaling-stroke" pathLength="1" d="M30 75h55v50H30M320 75h-55v50h55M30 38h30a62 62 0 0 1 0 124H30M320 38h-30a62 62 0 0 0 0 124h30"/></g></svg><svg class="spi" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".5" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg><b>Playbook</b><span>Alejandro Oliva</span></div>
+<div id="splash"><svg class="spc v" viewBox="0 0 200 350" preserveAspectRatio="xMidYMid meet"><g stroke="#f28c28" stroke-opacity=".3" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" fill="none"><path vector-effect="non-scaling-stroke" pathLength="1" d="M20 30h160v290H20zM20 175h160"/><circle vector-effect="non-scaling-stroke" pathLength="1" cx="100" cy="175" r="22"/><path vector-effect="non-scaling-stroke" pathLength="1" d="M75 30v55h50V30M75 320v-55h50v55M38 30v30a62 62 0 0 0 124 0V30M38 320v-30a62 62 0 0 1 124 0v30"/></g></svg><svg class="spc h" viewBox="0 0 350 200" preserveAspectRatio="xMidYMid meet"><g stroke="#f28c28" stroke-opacity=".3" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" fill="none"><path vector-effect="non-scaling-stroke" pathLength="1" d="M30 20h290v160H30zM175 20v160"/><circle vector-effect="non-scaling-stroke" pathLength="1" cx="175" cy="100" r="22"/><path vector-effect="non-scaling-stroke" pathLength="1" d="M30 75h55v50H30M320 75h-55v50h55M30 38h30a62 62 0 0 1 0 124H30M320 38h-30a62 62 0 0 0 0 124h30"/></g></svg><svg class="spi" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".5" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg><b>Playbook</b><span>Alejandro Oliva</span><img class="spsig" src="ao15-dark.svg" alt=""></div>
 
 <style>
 .lib-main{flex:1;display:flex;overflow:hidden}
@@ -93,7 +95,8 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .sb-invite{padding:0 12px 8px}.sb-invite .iconbtn{width:100%;justify-content:flex-start;background:rgba(242,140,40,.12);font-size:15px;font-weight:600}
 .sb-foot{padding:8px 12px 0;border-top:.5px solid var(--hair);display:flex;align-items:center;gap:6px}
 .sb-foot .iconbtn{font-size:15px}
-#ver{margin-left:auto;font-size:12px;color:var(--mut);padding-right:8px}
+#ver{margin-left:auto;font-size:12px;color:var(--mut);padding-right:8px;display:flex;align-items:center;gap:6px}
+#ver .sig{height:20px;opacity:.75}
 .lib-body{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .lib-body .bar{grid-template-columns:1fr auto}
 .searchf{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 10px;height:38px;width:min(320px,40vw);color:var(--mut)}
@@ -122,7 +125,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v25</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver"><img class="sig" src="ao15-light.svg" alt="AO15">v26</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -1009,7 +1012,7 @@ function sheetSVG(sit){
     rowH=Math.max(rowH,ph+56+notes.length*28);
   });
   y+=rowH+G;
-  s+=`<text x="${W-M}" y="${y+6}" class="f">Pizarra táctica</text>`;y+=30;
+  s+=`<svg x="${W-M-62}" y="${y-18}" width="62" height="40" viewBox="12 2 112 72" opacity="0.7"><circle cx="82" cy="38" r="18.75" fill="none" stroke="#8e8e93" stroke-width="3.5"/><g stroke="#8e8e93" stroke-width="1.0" fill="none" stroke-linecap="round"><path d="M63.25 38H100.75"/><path d="M82 19.25V56.75"/><path d="M68.50 24.88Q78.62 38 68.50 51.12"/><path d="M95.50 24.88Q85.38 38 95.50 51.12"/></g><text x="82" y="38" dy=".36em" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="900" font-size="12.71" fill="#1c1c1e" stroke="#f2f2f7" stroke-width="3.56" paint-order="stroke">15</text><text x="55.5" y="36" dy=".36em" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="47.15" fill="#1c1c1e" stroke="#f2f2f7" stroke-width="4" paint-order="stroke">A</text></svg>`;y+=30;
   return {w:W,h:Math.ceil(y),svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.ceil(y)}" viewBox="0 0 ${W} ${Math.ceil(y)}"><style>text{font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:0}.c text{font-weight:700;text-anchor:middle}.h1{font-size:40px;font-weight:800;fill:#1c1c1e}.h2{font-size:22px;font-weight:700;fill:#1c1c1e}.p{font-size:21px;fill:#3c3c43}.n{font-size:17px;font-weight:800;fill:#fff;text-anchor:middle}.f{font-size:16px;fill:#8e8e93;text-anchor:end;font-weight:600}.cb{font-size:15px;font-weight:800;fill:#D8237C;letter-spacing:2px}</style><rect width="100%" height="100%" fill="#f2f2f7"/>${s}</svg>`};
 }
 function sheetPNG(sit){
