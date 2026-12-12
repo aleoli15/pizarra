@@ -122,7 +122,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v22</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v23</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -146,6 +146,9 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .title-in:focus{background:var(--fill);outline:0}
 .title-in::placeholder{color:var(--mut)}
 .vtitle{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+.cbabtn{min-height:32px;padding:0 12px;border-radius:16px;font-size:13px;font-weight:800;letter-spacing:.06em;background:var(--fill);color:var(--mut);margin-right:4px}
+.cbabtn.on{background:#D8237C;color:#fff;box-shadow:0 2px 8px rgba(216,35,124,.35)}
+.cbatag{display:inline-block;background:#D8237C;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .navback{background:transparent;color:var(--org);display:inline-flex;align-items:center;gap:0;padding:0 8px 0 2px;min-height:44px;font-size:17px}
 .navback .ic{width:28px;height:28px}
 .ed-main{flex:1;display:flex;overflow:hidden;position:relative}
@@ -213,6 +216,7 @@ body.recipient #btnBack,body.recipient #btnSave,body.recipient #btnEdit,body.rec
     <div class="l"><button id="btnBack" class="navback"><i data-ic="chevL"></i><span>Biblioteca</span></button></div>
     <div class="c"><input id="title" class="title-in edit-only" placeholder="Título de la situación" maxlength="80"><div id="vTitle" class="vtitle view-only"></div></div>
     <div class="r">
+      <button id="btnCBA" class="cbabtn edit-only" aria-label="Modo CBA">CBA</button>
       <button id="btnUndo" class="iconbtn edit-only" aria-label="Deshacer"><i data-ic="undo"></i></button>
       <button id="btnAspect" class="iconbtn edit-only" aria-label="Pista y símbolos"><i data-ic="sliders"></i></button>
       <button id="btnInfo" class="iconbtn" aria-label="Descripción"><i data-ic="sidebar"></i></button>
@@ -361,7 +365,7 @@ const ICONS={chevL:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"
  more:'<circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/>',folderPlus:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10.5v6M9 13.5h6"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const I=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
 document.querySelectorAll('i[data-ic]').forEach(e=>e.innerHTML=I(e.dataset.ic));
-function toast(msg,ms=2200){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
+function toast(msg,ms=2200){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
 
 /* ---------- configuración por defecto ---------- */
 const PRESETS={
@@ -566,8 +570,21 @@ function ordBadges(sit,k){
   return sit.objs.map(o=>{const mi=moveInfo(sit,k,o.id);if(!mi)return '';const p=curvePts(mi.S,mi.E,mi.bend,20),c=cumLen(p),q=pointAt(p,c,c[c.length-1]*0.5),r=0.27*z,nx=-q.ty*0.42*z,ny=q.tx*0.42*z;
     return `<g pointer-events="none" transform="translate(${R(q.x+nx)} ${R(q.y+ny)})"><circle r="${R(r)}" fill="#f28c28" stroke="#fff" stroke-width="${R(0.05*z)}"/><text dy="0.36em" fill="#fff" font-size="${R(0.34*z)}" font-weight="800" text-anchor="middle">${ordOf(sit,k,o.id)}</text></g>`;}).join('');
 }
+let CBA_LOGO='cba-logo.png';
+fetch('cba-logo.png').then(r=>r.blob()).then(b=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b);})).then(u=>{CBA_LOGO=u;}).catch(()=>{});
+function themed(sit){
+  if(!sit.cba)return sit;const c=sit.court,y=sit.sym;
+  return {...sit,court:{...c,three:true,paintOn:true,ftCircle:true,noCharge:true,center:true,lineW:Math.max(0.06,c.lineW*0.9),floor:'#17171a',lines:'#D8237C',paint:'#2a1220',outside:'#0d0d0f'},
+    sym:{...y,attShape:'chip',attColor:'#D8237C',defColor:'#c7c7cc',ballColor:'#f28c28',lineColor:'#ffffff',styleColors:undefined}};
+}
+function cbaLogoSVG(c){
+  if(c.type==='blank'){const d=dims(c);return `<image href="${CBA_LOGO}" x="${d.w-3.2}" y="${d.h-3.2}" width="3" height="3" opacity="0.9"/>`;}
+  if(c.type==='full')return `<image href="${CBA_LOGO}" x="12.1" y="5.6" width="3.8" height="3.8" opacity="0.95"/>`;
+  const P=mapper(c),q=P(10.4,0),z=3.4;return `<image href="${CBA_LOGO}" x="${R(q[0]-z/2)}" y="${R(q[1]-z/2)}" width="${z}" height="${z}" opacity="0.9"/>`;
+}
 function boardInner(sit,st){
-  let s=courtSVG(sit.court);const objs=sorted(sit),k=st.frame;
+  sit=themed(sit);
+  let s=courtSVG(sit.court)+(sit.cba?cbaLogoSVG(sit.court):'');const objs=sorted(sit),k=st.frame;
   if(st.anim){
     const {k:ak,t}=st.anim;
     s+='<g opacity="0.3">'+objs.map(o=>{const mi=moveInfo(sit,ak,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,null,mi.color):'';}).join('')+'</g>';
@@ -633,7 +650,7 @@ function renderLibrary(){
   let list=DB.sits.filter(s=>S.folder==='all'||(S.folder==='none'?!DB.folders.some(f=>f.id===s.folder):s.folder===S.folder));
   if(q)list=list.filter(s=>(s.title+' '+s.desc).toLowerCase().includes(q));
   list.sort((a,b)=>so==='title'?a.title.localeCompare(b.title,'es'):so==='created'?b.created-a.created:b.updated-a.updated);
-  $('#grid').innerHTML=list.length?list.map(s=>`<div class="card" data-s="${s.id}">${thumbSVG(s)}<div class="ci"><div><div class="ct">${esc(s.title||'Sin título')}</div><div class="cm">${S.folder==='all'?esc(folderName(s.folder))+' · ':''}${s.frames.length-1} ${s.frames.length-1===1?'paso':'pasos'} · ${new Date(s.updated).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</div></div><button class="cbtn" data-cm="${s.id}" aria-label="Opciones">${I('more')}</button></div></div>`).join('')
+  $('#grid').innerHTML=list.length?list.map(s=>`<div class="card" data-s="${s.id}">${thumbSVG(s)}<div class="ci"><div><div class="ct">${s.cba?'<span class="cbatag">CBA</span>':''}${esc(s.title||'Sin título')}</div><div class="cm">${S.folder==='all'?esc(folderName(s.folder))+' · ':''}${s.frames.length-1} ${s.frames.length-1===1?'paso':'pasos'} · ${new Date(s.updated).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</div></div><button class="cbtn" data-cm="${s.id}" aria-label="Opciones">${I('more')}</button></div></div>`).join('')
     :`<div class="empty">${q?'<b>Sin resultados</b>Prueba con otra palabra.':'<b>Todavía no hay situaciones</b>Pulsa «Nueva» para crear la primera.'}</div>`;
 }
 $('#folders').addEventListener('click',async e=>{
@@ -955,7 +972,7 @@ $('#btnAspect').addEventListener('click',()=>{
 /* ---------- compartir ---------- */
 function b64u(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function unb64u(str){const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
-function shareable(sit){const r=n=>Math.round(n*100)/100;return {v:1,title:sit.title,desc:sit.desc,court:sit.court,sym:sit.sym,objs:sit.objs,frames:sit.frames.map(f=>({pos:Object.fromEntries(Object.entries(f.pos).map(([k,p])=>[k,Object.assign({x:r(p.x),y:r(p.y)},p.h?{h:p.h}:{},p.r!=null?{r:p.r}:{})])),moves:f.moves||{},note:f.note||''}))};}
+function shareable(sit){const r=n=>Math.round(n*100)/100;return {v:1,cba:!!sit.cba,title:sit.title,desc:sit.desc,court:sit.court,sym:sit.sym,objs:sit.objs,frames:sit.frames.map(f=>({pos:Object.fromEntries(Object.entries(f.pos).map(([k,p])=>[k,Object.assign({x:r(p.x),y:r(p.y)},p.h?{h:p.h}:{},p.r!=null?{r:p.r}:{})])),moves:f.moves||{},note:f.note||''}))};}
 async function encodeSit(sit){
   const json=JSON.stringify(shareable(sit));
   if(window.CompressionStream){try{const st=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(st).arrayBuffer()));}catch(e){}}
@@ -968,14 +985,15 @@ async function decodeSit(code){
   return fromShared(JSON.parse(json));
 }
 function fromShared(d){
-  return {id:'compartida',title:d.title||'',desc:d.desc||'',folder:null,court:Object.assign(makeCourt(),d.court),sym:Object.assign(clone(DEF_SYM),d.sym),objs:d.objs||[],frames:(d.frames&&d.frames.length?d.frames:[{pos:{},moves:{},note:''}]),created:Date.now(),updated:Date.now()};
+  return {id:'compartida',cba:!!d.cba,title:d.title||'',desc:d.desc||'',folder:null,court:Object.assign(makeCourt(),d.court),sym:Object.assign(clone(DEF_SYM),d.sym),objs:d.objs||[],frames:(d.frames&&d.frames.length?d.frames:[{pos:{},moves:{},note:''}]),created:Date.now(),updated:Date.now()};
 }
 function wrapText(t,max){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(w=>{if(!w)return;if((line+' '+w).trim().length>max){if(line)out.push(line);line=w;}else line=(line+' '+w).trim();});out.push(line);});while(out.length&&!out[out.length-1])out.pop();return out;}
 function sheetSVG(sit){
   const W=1200,M=36,G=28,c=sit.court,d=dims(c),p=pad(c),vb=viewBox(c),ar=(d.h+2*p)/(d.w+2*p);
   const n=Math.max(1,sit.frames.length-1),cols=n===1?1:2,pw=(W-2*M-(cols-1)*G)/cols,ph=pw*ar;
   let y=M,s='';
-  s+=`<text x="${M}" y="${y+40}" class="h1">${esc(sit.title||'Situación')}</text>`;y+=64;
+  if(sit.cba){s+=`<image href="${CBA_LOGO}" x="${W-M-96}" y="${y-8}" width="96" height="96"/>`;}
+  s+=`<text x="${M}" y="${y+40}" class="h1">${esc(sit.title||'Situación')}</text>`;if(sit.cba)s+=`<text x="${M}" y="${y+66}" class="cb">CB ARMILLA · SENIOR</text>`;y+=sit.cba?84:64;
   const dl=wrapText(sit.desc,95).slice(0,8);dl.forEach(l=>{s+=`<text x="${M}" y="${y+22}" class="p">${esc(l)}</text>`;y+=32;});
   if(dl.length)y+=10;
   const panels=sit.frames.length>1?sit.frames.slice(1).map((f,i)=>i+1):[0];
@@ -992,7 +1010,7 @@ function sheetSVG(sit){
   });
   y+=rowH+G;
   s+=`<text x="${W-M}" y="${y+6}" class="f">Pizarra táctica</text>`;y+=30;
-  return {w:W,h:Math.ceil(y),svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.ceil(y)}" viewBox="0 0 ${W} ${Math.ceil(y)}"><style>text{font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:0}.c text{font-weight:700;text-anchor:middle}.h1{font-size:40px;font-weight:800;fill:#1c1c1e}.h2{font-size:22px;font-weight:700;fill:#1c1c1e}.p{font-size:21px;fill:#3c3c43}.n{font-size:17px;font-weight:800;fill:#fff;text-anchor:middle}.f{font-size:16px;fill:#8e8e93;text-anchor:end;font-weight:600}</style><rect width="100%" height="100%" fill="#f2f2f7"/>${s}</svg>`};
+  return {w:W,h:Math.ceil(y),svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.ceil(y)}" viewBox="0 0 ${W} ${Math.ceil(y)}"><style>text{font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:0}.c text{font-weight:700;text-anchor:middle}.h1{font-size:40px;font-weight:800;fill:#1c1c1e}.h2{font-size:22px;font-weight:700;fill:#1c1c1e}.p{font-size:21px;fill:#3c3c43}.n{font-size:17px;font-weight:800;fill:#fff;text-anchor:middle}.f{font-size:16px;fill:#8e8e93;text-anchor:end;font-weight:600}.cb{font-size:15px;font-weight:800;fill:#D8237C;letter-spacing:2px}</style><rect width="100%" height="100%" fill="#f2f2f7"/>${s}</svg>`};
 }
 function sheetPNG(sit){
   const {w,h,svg}=sheetSVG(sit),sc=1.5;
@@ -1103,6 +1121,7 @@ function openSit(sit,mode){
   $('#title').value=sit.title;$('#vTitle').textContent=sit.title||'Situación compartida';
   $('#btnBack span').textContent=mode==='view'&&!own?'Mi pizarra':'Biblioteca';
   S.loop=false;if(mode==='view')S.sideOpen=window.innerWidth>1050;
+  $('#btnCBA').classList.toggle('on',!!sit.cba);
   renderTools();renderBoard();renderSteps();renderSide();renderCtx();
   if(mode==='view'&&sit.frames.length>1){S.loop=true;setTimeout(()=>{if(S.sit===sit&&!S.playing)play(false);},800);}
 }
@@ -1111,6 +1130,7 @@ $('#btnEdit').addEventListener('click',()=>{const s=S.sit;openSit(s,'edit');});
 $('#btnBack').addEventListener('click',()=>{if(S.mode==='view'&&!document.body.classList.contains('ownview'))history.replaceState(null,'',location.href.split('#')[0]);showLibrary();});
 $('#title').addEventListener('input',e=>{S.sit.title=e.target.value;S.sit.updated=Date.now();scheduleSave();});
 $('#btnUndo').addEventListener('click',undo);
+$('#btnCBA').addEventListener('click',()=>{pushUndo();S.sit.cba=!S.sit.cba;$('#btnCBA').classList.toggle('on',!!S.sit.cba);commit();toast(S.sit.cba?'Modo CBA activado en esta jugada':'Modo CBA desactivado');});
 document.addEventListener('keydown',e=>{
   if(!S.sit||S.mode!=='edit'||$('.ov'))return;const tag=document.activeElement.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
