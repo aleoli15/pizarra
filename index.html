@@ -28,7 +28,7 @@ button.danger{color:var(--red);border-color:#f3c2c2}
 button.ghost{background:transparent;border-color:transparent}
 .hidden{display:none!important}
 .view{position:fixed;inset:0;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));background:#fff;color:var(--navy);flex:none;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;min-height:58px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));background:#fff;color:var(--navy);flex:none;border-bottom:1px solid var(--line)}
 @media (display-mode:standalone){.bar{padding-top:calc(env(safe-area-inset-top,0px) + 26px)}}
 .bar button{background:#f1f4f9;border-color:var(--line);color:var(--navy)}
 .bar button.primary{background:var(--org);border-color:var(--org)}
@@ -54,7 +54,8 @@ button.ghost{background:transparent;border-color:transparent}
 .lib-tools h2{margin:0 auto 0 4px;font-size:22px}
 .lib-tools input,.lib-tools select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;background:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;box-shadow:0 1px 3px #14213d0d;transition:box-shadow .15s,transform .15s}
+.card:active{transform:scale(.985)}@media(hover:hover){.card:hover{box-shadow:0 6px 18px #14213d1f}}
 .card svg{display:block;width:100%;aspect-ratio:15/11;background:#eef2f7}
 .card .ci{padding:10px 12px;display:flex;align-items:flex-start;gap:8px}
 .card .ct{font-weight:650;line-height:1.25}
@@ -68,7 +69,7 @@ button.ghost{background:transparent;border-color:transparent}
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1d2d50"/><circle cx="32" cy="32" r="17" fill="#f28c28"/><path d="M15 32h34M32 15v34M20 20c7 7 7 17 0 24M44 20c-7 7-7 17 0 24" stroke="#14213d" stroke-width="2.4" fill="none"/></svg>Pizarra táctica</div>
     <span class="sp"></span>
-    <span id="ver" style="font-size:12px;color:#94a3b8;white-space:nowrap">v8 · 12/12</span>
+    <span id="ver" style="font-size:12px;color:#94a3b8;white-space:nowrap">v9 · 12/12</span>
     <button id="btnBackup">Copia de seguridad</button>
     <button id="btnNew" class="primary">+ Nueva situación</button>
   </header>
@@ -97,12 +98,13 @@ button.ghost{background:transparent;border-color:transparent}
 .tools{width:78px;flex:none;background:#fff;border-right:1px solid var(--line);padding:8px 6px 8px calc(6px + var(--sl));display:flex;flex-direction:column;gap:5px;overflow:auto}
 .tools button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;min-height:54px;font-size:11px;border-color:transparent;background:transparent}
 .tools button svg{width:28px;height:28px}
-.tools button.on{background:#fff1e3;border-color:#f9c38c;color:#b45309;font-weight:600}
+.tools button.on{background:var(--org);border-color:var(--org);color:#fff;font-weight:600;box-shadow:0 2px 6px #f28c2855}
+.tools button.on svg{background:#fff;border-radius:8px}
 .tools hr{width:80%;border:0;border-top:1px solid var(--line);margin:4px auto}
-.board-wrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:10px;background:#e7ebf1}
+.board-wrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;background:#e9edf3}
 #board{width:100%;height:100%;touch-action:none;display:block}
 #board text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:700;text-anchor:middle;pointer-events:none}
-.ctx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px #14213d22;border-radius:14px;padding:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
+.ctx{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px #14213d26;border-radius:16px;padding:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
 .ctx button{min-height:38px;padding:5px 10px;font-size:13.5px}
 .ctx button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ctx .k{font-weight:700;padding:0 6px;font-size:13.5px}
@@ -123,7 +125,7 @@ button.ghost{background:transparent;border-color:transparent}
 .timeline{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));display:flex;align-items:center;gap:8px}
 .timeline .pc{display:flex;gap:6px;align-items:center;flex:none}
 .timeline .pc button{min-width:44px}
-#btnPlay{min-width:118px;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+#btnPlay{min-width:118px;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600;box-shadow:0 2px 6px #14213d33}
 .timeline select{border:1px solid var(--line);border-radius:10px;padding:6px;min-height:40px;background:#fff}
 .steps{flex:1;display:flex;gap:6px;overflow-x:auto;padding:2px}
 .steps button{flex:none;min-width:72px}
