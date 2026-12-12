@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pizarra">
+<meta name="theme-color" content="#14213d">
+<title>Pizarra táctica</title>
+<meta name="claude:search" content="Pizarra táctica de baloncesto para iPad: colocas atacantes, defensores, balón y conos sobre medio campo o campo completo, los mueves paso a paso y reproduces la jugada animada con flechas de desplazamiento, bote, pase y bloqueo. Incluye biblioteca por carpetas, descripción de cada situación y enlaces para compartir. Similar a un playbook o tactic board de entrenador.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314213d'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23f28c28'/%3E%3Cpath d='M15 32h34M32 15v34M20 20c7 7 7 17 0 24M44 20c-7 7-7 17 0 24' stroke='%2314213d' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{--navy:#14213d;--navy2:#1d2d50;--org:#f28c28;--bg:#f4f6fa;--card:#fff;--ink:#14213d;--mut:#64748b;--line:#dde3ec;--red:#dc2626;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+input,textarea,select{font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f28c2888;outline-offset:1px}
+button.primary{background:var(--org);border-color:var(--org);color:#fff;font-weight:600}
+button.danger{color:var(--red);border-color:#f3c2c2}
+button.ghost{background:transparent;border-color:transparent}
+.hidden{display:none!important}
+.view{position:fixed;inset:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));background:var(--navy);color:#fff;flex:none}
+.bar button{background:var(--navy2);border-color:#2c3e66;color:#fff}
+.bar button.primary{background:var(--org);border-color:var(--org)}
+.bar .sp{flex:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;white-space:nowrap}
+.brand svg{width:30px;height:30px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.lib-main{flex:1;display:flex;overflow:hidden}
+.folders{width:250px;flex:none;background:#fff;border-right:1px solid var(--line);padding:14px 10px calc(14px + var(--sb)) calc(10px + var(--sl));overflow:auto;display:flex;flex-direction:column;gap:4px}
+.folders h4{margin:4px 8px 6px;font-size:12px;color:var(--mut);font-weight:600}
+.fitem{display:flex;align-items:center;gap:6px;border:0;background:transparent;text-align:left;width:100%;padding:10px 10px;border-radius:10px}
+.fitem .n{margin-left:auto;color:var(--mut);font-size:13px}
+.fitem.on{background:#fff1e3;color:#b45309;font-weight:600}
+.fitem .more{min-height:28px;padding:0 8px;border:0;background:transparent;color:inherit;font-weight:700}
+.folders .add{margin-top:8px;border-style:dashed;color:var(--mut)}
+.lib-body{flex:1;overflow:auto;padding:16px calc(16px + var(--sr)) calc(24px + var(--sb)) 16px}
+.lib-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.lib-tools h2{margin:0 auto 0 4px;font-size:22px}
+.lib-tools input,.lib-tools select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card svg{display:block;width:100%;aspect-ratio:15/11;background:#eef2f7}
+.card .ci{padding:10px 12px;display:flex;align-items:flex-start;gap:8px}
+.card .ct{font-weight:650;line-height:1.25}
+.card .cm{font-size:12.5px;color:var(--mut);margin-top:3px}
+.card .cbtn{margin-left:auto;min-height:34px;padding:0 10px;border:0;background:#f1f5f9;font-weight:700}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:60px 20px;border:2px dashed var(--line);border-radius:16px}
+@media (max-width:760px){.folders{width:190px}}
+@media (max-width:560px){.lib-main{flex-direction:column}.folders{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.folders h4{display:none}.fitem{width:auto;white-space:nowrap}.folders .add{margin:0}}
+</style>
+<section id="library" class="view">
+  <header class="bar">
+    <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1d2d50"/><circle cx="32" cy="32" r="17" fill="#f28c28"/><path d="M15 32h34M32 15v34M20 20c7 7 7 17 0 24M44 20c-7 7-7 17 0 24" stroke="#14213d" stroke-width="2.4" fill="none"/></svg>Pizarra táctica</div>
+    <span class="sp"></span>
+    <button id="btnBackup">Copia de seguridad</button>
+    <button id="btnNew" class="primary">+ Nueva situación</button>
+  </header>
+  <div class="lib-main">
+    <aside class="folders" id="folders"></aside>
+    <main class="lib-body">
+      <div class="lib-tools">
+        <h2 id="libTitle">Todas</h2>
+        <input id="search" type="search" placeholder="Buscar…">
+        <select id="sort">
+          <option value="updated">Últimas modificadas</option>
+          <option value="title">Nombre (A-Z)</option>
+          <option value="created">Fecha de creación</option>
+        </select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </main>
+  </div>
+</section>
+
+<style>
+.title-in{flex:1;max-width:420px;background:var(--navy2);border:1px solid #2c3e66;color:#fff;border-radius:10px;padding:7px 10px;font-weight:600}
+.title-in::placeholder{color:#8ea0c4}
+.vtitle{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-main{flex:1;display:flex;overflow:hidden;position:relative}
+.tools{width:78px;flex:none;background:#fff;border-right:1px solid var(--line);padding:8px 6px 8px calc(6px + var(--sl));display:flex;flex-direction:column;gap:5px;overflow:auto}
+.tools button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;min-height:54px;font-size:11px;border-color:transparent;background:transparent}
+.tools button svg{width:28px;height:28px}
+.tools button.on{background:#fff1e3;border-color:#f9c38c;color:#b45309;font-weight:600}
+.tools hr{width:80%;border:0;border-top:1px solid var(--line);margin:4px auto}
+.board-wrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:10px;background:#e7ebf1}
+#board{width:100%;height:100%;touch-action:none;display:block}
+#board text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ctx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px #14213d22;border-radius:14px;padding:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
+.ctx button{min-height:38px;padding:5px 10px;font-size:13.5px}
+.ctx button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ctx .k{font-weight:700;padding:0 6px;font-size:13.5px}
+.ctx .lb{font-size:12px;color:var(--mut);padding-left:6px}
+.ctx input{width:64px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px}
+.ctx input.wide{width:180px}
+.side{width:310px;flex:none;background:#fff;border-left:1px solid var(--line);padding:14px calc(14px + var(--sr)) 14px 14px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.side label{font-size:12.5px;font-weight:600;color:var(--mut);margin-top:6px}
+.side textarea,.side select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfcfe;resize:vertical}
+.side .vdesc{white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.side h2{margin:0;font-size:20px;line-height:1.2}
+.side h4{margin:12px 0 0;font-size:14px}
+.side .hint{font-size:12.5px;color:var(--mut);background:#f6f8fb;border-radius:10px;padding:10px 12px;margin-top:10px}
+.side .hint b{color:var(--ink)}
+.side .x{display:none;align-self:flex-end}
+@media (max-width:1050px){.side{position:absolute;right:0;top:0;bottom:0;z-index:5;box-shadow:-10px 0 30px #14213d33}.side .x{display:block}}
+.timeline{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));display:flex;align-items:center;gap:8px}
+.timeline .pc{display:flex;gap:6px;align-items:center;flex:none}
+.timeline .pc button{min-width:44px}
+#btnPlay{min-width:118px;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.timeline select{border:1px solid var(--line);border-radius:10px;padding:6px;min-height:40px;background:#fff}
+.steps{flex:1;display:flex;gap:6px;overflow-x:auto;padding:2px}
+.steps button{flex:none;min-width:72px}
+.steps button.on{background:#fff1e3;border-color:var(--org);color:#b45309;font-weight:700}
+.steps button.has-note::after{content:"";display:inline-block;width:6px;height:6px;border-radius:3px;background:var(--org);margin-left:5px;vertical-align:middle}
+body.viewing .edit-only{display:none!important}
+body:not(.viewing) .view-only{display:none!important}
+@media (max-width:700px){.tools{width:62px}.tools button span{display:none}.timeline{flex-wrap:wrap}.steps{order:3;flex-basis:100%}}
+</style>
+<section id="editor" class="view hidden">
+  <header class="bar">
+    <button id="btnBack">‹ Biblioteca</button>
+    <input id="title" class="title-in edit-only" placeholder="Título de la situación" maxlength="80">
+    <div id="vTitle" class="vtitle view-only"></div>
+    <span class="sp"></span>
+    <button id="btnUndo" class="edit-only" title="Deshacer">↶ Deshacer</button>
+    <button id="btnAspect" class="edit-only">Pista y símbolos</button>
+    <button id="btnInfo">Descripción</button>
+    <button id="btnSave" class="primary view-only">Guardar en mi biblioteca</button>
+    <button id="btnShare" class="primary edit-only">Compartir</button>
+  </header>
+  <div class="ed-main">
+    <nav class="tools edit-only" id="tools"></nav>
+    <div class="board-wrap">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="ctx" class="ctx hidden"></div>
+    </div>
+    <aside id="side" class="side"></aside>
+  </div>
+  <footer class="timeline">
+    <div class="pc">
+      <button id="btnFirst" title="Ir al inicio">⏮</button>
+      <button id="btnPlay">▶ Reproducir</button>
+      <button id="btnNext" title="Animar el siguiente paso">Paso ›</button>
+      <select id="speed" title="Velocidad"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="pc edit-only">
+      <button id="btnAddStep" class="primary">+ Paso</button>
+      <button id="btnDelStep" class="danger" title="Eliminar el paso actual">Eliminar paso</button>
+    </div>
+  </footer>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:#0b1224aa;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.md{background:#fff;border-radius:18px;width:min(560px,100%);max-height:calc(100% - 20px);display:flex;flex-direction:column;box-shadow:0 20px 60px #0006}
+.md.wide{width:min(760px,100%)}
+.md h3{margin:0;padding:16px 18px 6px;font-size:19px}
+.md .mb{padding:6px 18px 10px;overflow:auto}
+.md .mb p{margin:6px 0}
+.md .mf{display:flex;gap:8px;justify-content:flex-end;padding:10px 18px 16px;flex-wrap:wrap}
+.md .in,.md select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;background:#fff}
+.sec{border-top:1px solid var(--line);padding:10px 0 6px}
+.sec:first-child{border-top:0}
+.sec h4{margin:4px 0 8px;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.seg button{min-height:36px;padding:5px 11px;font-size:14px}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0;align-items:center}
+.row label{display:flex;align-items:center;gap:7px;font-size:14px}
+.row input[type=color]{width:42px;height:34px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--org)}
+.row input[type=range]{width:170px;accent-color:var(--org)}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin-top:8px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.presets button{min-height:34px;font-size:13px;font-weight:600;border:2px solid #0002}
+.legend{background:#f6f8fb;border-radius:12px;padding:6px;margin-top:8px}
+.legend svg{width:100%;display:block}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--sb));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;box-shadow:0 8px 24px #0004;max-width:90%;text-align:center}
+.linkbox{display:flex;gap:8px}
+.linkbox input{flex:1;font-size:13px!important}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<input type="file" id="fileIn" accept="application/json,.json" class="hidden">
+
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>Math.round(n*1000)/1000;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function toast(msg,ms=2200){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
+
+/* ---------- configuración por defecto ---------- */
+const PRESETS={
+  blanca:{name:'Pizarra blanca',floor:'#ffffff',lines:'#1f2937',paint:'#e8eef6',outside:'#eef2f7',symLine:'#111827'},
+  parquet:{name:'Parquet',floor:'#e6bd84',lines:'#ffffff',paint:'#b9652f',outside:'#cfa06a',symLine:'#111827'},
+  verde:{name:'Pizarra verde',floor:'#2f6b4f',lines:'#f8fafc',paint:'#28604a',outside:'#24563f',symLine:'#f8fafc'},
+  azul:{name:'Azul',floor:'#1f5fae',lines:'#ffffff',paint:'#e07b39',outside:'#184c8c',symLine:'#ffffff'},
+  negra:{name:'Pizarra negra',floor:'#1f2933',lines:'#e5e7eb',paint:'#2a3642',outside:'#151c23',symLine:'#f8fafc'}
+};
+function makeCourt(pk='blanca'){const p=PRESETS[pk];return {type:'half',orient:'top',three:true,paintOn:true,ftCircle:true,noCharge:true,center:true,lineW:0.08,preset:pk,floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside};}
+const DEF_SYM={attShape:'solid',attColor:'#1d4ed8',defShape:'x',defColor:'#dc2626',size:1,lineColor:'#111827',lineW:0.08,ballColor:'#f28c28'};
+const KIND={att:'Atacante',def:'Defensor',ball:'Balón',coach:'Entrenador',cone:'Cono',text:'Texto'};
+const STYLES=[['move','Desplazamiento'],['dribble','Bote'],['pass','Pase'],['screen','Bloqueo'],['none','Sin línea']];
+const DEF_FOLDERS=[{id:'ataque',name:'Ataque'},{id:'defensa',name:'Defensa'},{id:'saques',name:'Saques'},{id:'ejercicios',name:'Ejercicios de entrenamiento'}];
+
+/* ---------- almacenamiento ---------- */
+const KEY='pizarraTactica.v1';
+function defaultDB(){return {folders:clone(DEF_FOLDERS),sits:[],defaults:{court:makeCourt(),sym:clone(DEF_SYM)}};}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);d.folders=d.folders||clone(DEF_FOLDERS);d.sits=d.sits||[];d.defaults=d.defaults||defaultDB().defaults;return d;}}catch(e){}return defaultDB();}
+let DB=load();
+let saveT;
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('No se ha podido guardar en este dispositivo');}}
+function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
+
+/* ---------- estado ---------- */
+const S={view:'library',folder:'all',sit:null,frame:0,tool:'select',sel:null,drag:null,playing:false,anim:null,speed:1,mode:'edit',undo:[],sideOpen:window.innerWidth>1050};
+
+/* ---------- geometría de pista (metros) ---------- */
+function dims(c){return c.type==='half'?{w:15,h:14}:{w:28,h:15};}
+function pad(c){return c.type==='blank'?0.4:1;}
+function viewBox(c){const d=dims(c),p=pad(c);return `${-p} ${-p} ${d.w+2*p} ${d.h+2*p}`;}
+function mapper(c,side){
+  if(c.type==='half') return c.orient==='bottom'?(d,l)=>[7.5-l,14-d]:(d,l)=>[7.5+l,d];
+  return side==='right'?(d,l)=>[28-d,7.5-l]:(d,l)=>[d,7.5+l];
+}
+function pathFrom(pts,close){return 'M'+pts.map(p=>R(p[0])+' '+R(p[1])).join(' L')+(close?' Z':'');}
+function arc(P,cd,cl,r,a0,a1,n=48){const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push(P(cd+r*Math.cos(a),cl+r*Math.sin(a)));}return o;}
+function halfEls(c,P){
+  const L=`stroke="${c.lines}" stroke-width="${c.lineW}" fill="none" stroke-linejoin="round" stroke-linecap="round"`;
+  let s='';
+  if(c.paintOn) s+=`<path d="${pathFrom([P(0,-2.45),P(5.8,-2.45),P(5.8,2.45),P(0,2.45)],true)}" fill="${c.paint}" stroke="${c.lines}" stroke-width="${c.lineW}"/>`;
+  if(c.ftCircle){s+=`<path d="${pathFrom(arc(P,5.8,0,1.8,-90,90))}" ${L}/>`;s+=`<path d="${pathFrom(arc(P,5.8,0,1.8,90,270))}" ${L} stroke-dasharray="0.3 0.25"/>`;}
+  if(c.three){const a=Math.asin(6.6/6.75)*180/Math.PI;s+=`<path d="${pathFrom([P(0,-6.6)].concat(arc(P,1.575,0,6.75,-a,a,64),[P(0,6.6)]))}" ${L}/>`;}
+  if(c.noCharge) s+=`<path d="${pathFrom([P(1.2,-1.25)].concat(arc(P,1.575,0,1.25,-90,90,24),[P(1.2,1.25)]))}" ${L}/>`;
+  s+=`<path d="${pathFrom([P(1.2,-0.9),P(1.2,0.9)])}" stroke="${c.lines}" stroke-width="${c.lineW*2}" stroke-linecap="round"/>`;
+  s+=`<path d="${pathFrom([P(1.2,0),P(1.35,0)])}" stroke="${c.lines}" stroke-width="${c.lineW}"/>`;
+  s+=`<path d="${pathFrom(arc(P,1.575,0,0.225,0,360,24),true)}" stroke="#f28c28" stroke-width="${Math.max(c.lineW*1.2,0.06)}" fill="none"/>`;
+  return s;
+}
+function courtSVG(c){
+  const d=dims(c),p=pad(c);
+  let s=`<rect x="${-p}" y="${-p}" width="${d.w+2*p}" height="${d.h+2*p}" fill="${c.outside}"/>`;
+  s+=`<rect x="0" y="0" width="${d.w}" height="${d.h}" fill="${c.floor}" ${c.type==='blank'?'rx="0.3"':''}/>`;
+  if(c.type==='blank') return s;
+  const L=`stroke="${c.lines}" stroke-width="${c.lineW}" fill="none" stroke-linejoin="round"`;
+  if(c.type==='half'){const P=mapper(c);s+=halfEls(c,P);if(c.center)s+=`<path d="${pathFrom(arc(P,14,0,1.8,90,270))}" ${L}/>`;}
+  else{s+=halfEls(c,mapper(c,'left'))+halfEls(c,mapper(c,'right'));s+=`<line x1="14" y1="0" x2="14" y2="15" ${L}/>`;if(c.center)s+=`<circle cx="14" cy="7.5" r="1.8" ${L}/>`;}
+  s+=`<rect x="0" y="0" width="${d.w}" height="${d.h}" ${L}/>`;
+  return s;
+}
+
+/* ---------- modelo ---------- */
+const objOf=(sit,id)=>sit.objs.find(o=>o.id===id);
+const ballOff=sit=>0.42*sit.sym.size;
+function resolved(sit,k,id){
+  const f=sit.frames[k];if(!f)return null;const p=f.pos[id];if(!p)return null;const o=objOf(sit,id);
+  if(o&&o.kind==='ball'&&p.h&&f.pos[p.h]){const h=f.pos[p.h],off=ballOff(sit);return {x:h.x+off,y:h.y-off};}
+  return {x:p.x,y:p.y};
+}
+function holds(sit,k,pid){const f=sit.frames[k];return sit.objs.some(o=>o.kind==='ball'&&f.pos[o.id]&&f.pos[o.id].h===pid);}
+function defaultStyle(sit,k,id){
+  const o=objOf(sit,id);
+  if(o.kind==='ball')return 'pass';
+  if(o.kind==='cone'||o.kind==='text')return 'none';
+  if(holds(sit,k-1,id)&&holds(sit,k,id))return 'dribble';
+  return 'move';
+}
+function moveInfo(sit,k,id){
+  if(k<1||!sit.frames[k])return null;
+  const o=objOf(sit,id);const a=sit.frames[k-1].pos[id],b=sit.frames[k].pos[id];if(!a||!b||!o)return null;
+  const s=sit.sym.size;let S,E,rs,re;
+  if(o.kind==='ball'){
+    if(a.h&&b.h&&a.h===b.h)return null;
+    S=a.h&&sit.frames[k-1].pos[a.h]?{...sit.frames[k-1].pos[a.h]}:{x:a.x,y:a.y};
+    E=b.h&&sit.frames[k].pos[b.h]?{...sit.frames[k].pos[b.h]}:{x:b.x,y:b.y};
+    rs=a.h?0.5*s:0.25*s;re=b.h?0.56*s:0.25*s;
+  }else{S={x:a.x,y:a.y};E={x:b.x,y:b.y};rs=0.5*s;re=0.52*s;}
+  if(dist(S,E)<0.08)return null;
+  const m=(sit.frames[k].moves||{})[id]||{};
+  return {S,E,style:m.style||defaultStyle(sit,k,id),bend:m.bend||0,rs,re};
+}
+function ctrl(S,E,bend){const dx=E.x-S.x,dy=E.y-S.y,len=Math.hypot(dx,dy)||1;return {x:(S.x+E.x)/2-dy/len*bend,y:(S.y+E.y)/2+dx/len*bend,nx:-dy/len,ny:dx/len};}
+function bez(S,C,E,t){const u=1-t;return {x:u*u*S.x+2*u*t*C.x+t*t*E.x,y:u*u*S.y+2*u*t*C.y+t*t*E.y};}
+function curvePts(S,E,bend,n=40){const C=ctrl(S,E,bend),o=[];for(let i=0;i<=n;i++)o.push(bez(S,C,E,i/n));return o;}
+function cumLen(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+dist(p[i],p[i-1]));return c;}
+function pointAt(p,c,s){let i=1;while(i<c.length-1&&c[i]<s)i++;const seg=(c[i]-c[i-1])||1,t=Math.max(0,Math.min(1,(s-c[i-1])/seg));return {x:p[i-1].x+(p[i].x-p[i-1].x)*t,y:p[i-1].y+(p[i].y-p[i-1].y)*t,tx:(p[i].x-p[i-1].x)/seg,ty:(p[i].y-p[i-1].y)/seg};}
+function trimPts(p,a,b){const c=cumLen(p),T=c[c.length-1];if(a+b>T*0.85){const f=T*0.85/(a+b);a*=f;b*=f;}const s0=a,s1=T-b,o=[pointAt(p,c,s0)];for(let i=1;i<p.length-1;i++)if(c[i]>s0&&c[i]<s1)o.push(p[i]);o.push(pointAt(p,c,s1));return o;}
+const ptsD=p=>'M'+p.map(q=>R(q.x)+' '+R(q.y)).join(' L');
+
+/* ---------- dibujo de líneas y símbolos ---------- */
+function arrowHead(p,col,ah){const c=cumLen(p),T=c[c.length-1],e=p[p.length-1],b=pointAt(p,c,Math.max(0,T-ah));let dx=e.x-b.x,dy=e.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const px=-dy,py=dx;return `<path d="M${R(e.x)} ${R(e.y)} L${R(e.x-dx*ah+px*ah*.55)} ${R(e.y-dy*ah+py*ah*.55)} L${R(e.x-dx*ah-px*ah*.55)} ${R(e.y-dy*ah-py*ah*.55)} Z" fill="${col}"/>`;}
+function shorten(p,b){const c=cumLen(p);return trimPts(p,0,Math.min(b,c[c.length-1]*0.5));}
+function lineSVG(S,E,bend,style,sym,rs,re,id){
+  if(style==='none')return '';
+  const s=sym.size,col=sym.lineColor,w=R(sym.lineW*s),ah=0.34*s;
+  const p=trimPts(curvePts(S,E,bend),rs,re);
+  const base=`stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  let o='';
+  if(style==='move')o=`<path d="${ptsD(shorten(p,ah*.6))}" ${base}/>`+arrowHead(p,col,ah);
+  else if(style==='pass')o=`<path d="${ptsD(shorten(p,ah*.6))}" ${base} stroke-dasharray="${R(0.26*s)} ${R(0.2*s)}" stroke-linecap="butt"/>`+arrowHead(p,col,ah);
+  else if(style==='dribble'){
+    const c=cumLen(p),T=c[c.length-1],straight=Math.min(0.55*s,T*0.4),wl=0.34*s,amp=0.15*s,z=[pointAt(p,c,0)];let sg=1;
+    for(let d=wl/2;d<T-straight;d+=wl/2){const q=pointAt(p,c,d);z.push({x:q.x-q.ty*amp*sg,y:q.y+q.tx*amp*sg});sg=-sg;}
+    z.push(pointAt(p,c,T-straight));
+    const end=shorten(p.slice(),ah*.6);const tail=end.filter((q,i)=>{const cc=cumLen(end);return cc[i]>=T-straight;});
+    o=`<path d="${ptsD(z.concat(tail.length?tail:[end[end.length-1]]))}" ${base}/>`+arrowHead(p,col,ah);
+  }
+  else if(style==='screen'){
+    const c=cumLen(p),T=c[c.length-1],e=p[p.length-1],b=pointAt(p,c,Math.max(0,T-0.2));let dx=e.x-b.x,dy=e.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const h=0.42*s;
+    o=`<path d="${ptsD(p)}" ${base}/><path d="M${R(e.x-dy*h)} ${R(e.y+dx*h)} L${R(e.x+dy*h)} ${R(e.y-dx*h)}" ${base} stroke-width="${R(w*1.5)}"/>`;
+  }
+  return id?`<g data-move="${id}">${o}<path d="${ptsD(p)}" stroke="transparent" stroke-width="0.6" fill="none"/></g>`:o;
+}
+function symSVG(sit,o,p,opt={}){
+  const y=sit.sym,s=y.size,lbl=esc(o.label||'');let g='';
+  if(o.kind==='att'){const r=0.42*s;
+    if(y.attShape==='solid')g=`<circle r="${R(r)}" fill="${y.attColor}" stroke="#fff" stroke-width="${R(0.05*s)}"/><text fill="#fff" font-size="${R(0.5*s)}">${lbl}</text>`;
+    else if(y.attShape==='outline')g=`<circle r="${R(r)}" fill="#fff" stroke="${y.attColor}" stroke-width="${R(0.08*s)}"/><text fill="${y.attColor}" font-size="${R(0.5*s)}">${lbl}</text>`;
+    else g=`<circle r="${R(r)}" fill="transparent"/><text fill="${y.attColor}" font-size="${R(0.7*s)}">${lbl}</text>`;}
+  else if(o.kind==='def'){const r=0.34*s;
+    if(y.defShape==='x')g=`<circle r="${R(r*1.3)}" fill="transparent"/><path d="M${R(-r)} ${R(-r)} L${R(r)} ${R(r)} M${R(r)} ${R(-r)} L${R(-r)} ${R(r)}" stroke="${y.defColor}" stroke-width="${R(0.12*s)}" stroke-linecap="round"/>`+(lbl?`<text fill="${y.defColor}" font-size="${R(0.34*s)}" x="${R(r*1.35)}" y="${R(r*0.95)}">${lbl}</text>`:'');
+    else if(y.defShape==='xnum')g=`<circle r="${R(0.45*s)}" fill="transparent"/><text fill="${y.defColor}" font-size="${R(0.55*s)}">X${lbl}</text>`;
+    else if(y.defShape==='triangle')g=`<path d="M0 ${R(-r*1.45)} L${R(r*1.35)} ${R(r*0.95)} L${R(-r*1.35)} ${R(r*0.95)} Z" fill="#fff" stroke="${y.defColor}" stroke-width="${R(0.08*s)}" stroke-linejoin="round"/><text fill="${y.defColor}" font-size="${R(0.4*s)}" y="${R(r*0.25)}">${lbl}</text>`;
+    else g=`<circle r="${R(0.42*s)}" fill="${y.defColor}" stroke="#fff" stroke-width="${R(0.05*s)}"/><text fill="#fff" font-size="${R(0.5*s)}">${lbl}</text>`;}
+  else if(o.kind==='ball'){const r=0.21*s;g=`<circle r="${R(r)}" fill="${y.ballColor}" stroke="#6b3410" stroke-width="${R(0.035*s)}"/><path d="M${R(-r)} 0 L${R(r)} 0 M0 ${R(-r)} L0 ${R(r)}" stroke="#6b3410" stroke-width="${R(0.025*s)}"/>`;}
+  else if(o.kind==='coach'){const r=0.4*s;g=`<rect x="${R(-r)}" y="${R(-r)}" width="${R(2*r)}" height="${R(2*r)}" rx="${R(0.08*s)}" fill="#fff" stroke="${y.lineColor==='#ffffff'||y.lineColor==='#f8fafc'?'#111827':y.lineColor}" stroke-width="${R(0.07*s)}"/><text fill="#111827" font-size="${R(0.46*s)}">${lbl||'E'}</text>`;}
+  else if(o.kind==='cone'){const r=0.26*s;g=`<circle r="${R(0.4*s)}" fill="transparent"/><path d="M0 ${R(-r*1.2)} L${R(r)} ${R(r*0.8)} L${R(-r)} ${R(r*0.8)} Z" fill="#f97316" stroke="#9a3412" stroke-width="${R(0.04*s)}" stroke-linejoin="round"/>`;}
+  else if(o.kind==='text'){const fs=0.55*s;g=`<rect x="${R(-Math.max(0.6,lbl.length*fs*0.3))}" y="${R(-fs*0.7)}" width="${R(Math.max(1.2,lbl.length*fs*0.6))}" height="${R(fs*1.4)}" fill="transparent"/><text fill="${y.lineColor}" font-size="${R(fs)}" style="paint-order:stroke" stroke="${sit.court.floor}" stroke-width="${R(fs*0.18)}">${lbl}</text>`;}
+  const sel=opt.sel?`<circle r="${R(0.66*s)}" fill="none" stroke="#f28c28" stroke-width="0.07" stroke-dasharray="0.16 0.1"/>`:'';
+  return `<g ${opt.ghost?'opacity="0.22" pointer-events="none"':`data-id="${o.id}"`} transform="translate(${R(p.x)} ${R(p.y)})">${sel}${g}</g>`;
+}
+const ORDER={cone:0,text:1,def:2,att:3,coach:4,ball:5};
+const sorted=sit=>sit.objs.slice().sort((a,b)=>ORDER[a.kind]-ORDER[b.kind]);
+function animPos(sit,k,t,id){
+  const o=objOf(sit,id),a=sit.frames[k-1].pos[id],b=sit.frames[k].pos[id];
+  if(!b)return null;if(!a)return resolved(sit,k,id);
+  const m=(sit.frames[k].moves||{})[id]||{},bend=m.bend||0,off=ballOff(sit);
+  if(o.kind==='ball'){
+    if(a.h&&b.h&&a.h===b.h){const h=animPos(sit,k,t,a.h);return h?{x:h.x+off,y:h.y-off}:resolved(sit,k,id);}
+    const T0=a.h?0.35:0;
+    const sh=a.h?animPos(sit,k,Math.min(t,T0),a.h):null;
+    const S=sh?{x:sh.x+off,y:sh.y-off}:{x:a.x,y:a.y};
+    if(t<=T0)return S;
+    const eh=b.h?animPos(sit,k,t,b.h):null;
+    const E=eh?{x:eh.x+off,y:eh.y-off}:{x:b.x,y:b.y};
+    const tt=(t-T0)/(1-T0);return bez(S,ctrl(S,E,bend),E,ease(tt));
+  }
+  if(dist(a,b)<0.01)return {x:b.x,y:b.y};
+  return bez(a,ctrl(a,b,bend),b,ease(t));
+}
+function boardInner(sit,st){
+  let s=courtSVG(sit.court);const objs=sorted(sit),k=st.frame;
+  if(st.anim){
+    const {k:ak,t}=st.anim;
+    s+='<g opacity="0.3">'+objs.map(o=>{const mi=moveInfo(sit,ak,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re):'';}).join('')+'</g>';
+    s+=objs.map(o=>{const p=animPos(sit,ak,t,o.id);return p?symSVG(sit,o,p):'';}).join('');
+    return s;
+  }
+  if(st.diagram){
+    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re):'';}).join('');
+    const kf=Math.max(0,k-1);s+=objs.map(o=>{const p=resolved(sit,kf,o.id);return p?symSVG(sit,o,p):'';}).join('');
+    return s;
+  }
+  if(k>0){
+    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);if(!mi||o.kind==='ball')return '';const p=resolved(sit,k-1,o.id);return p?symSVG(sit,o,p,{ghost:true}):'';}).join('');
+    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,st.edit?o.id:null):'';}).join('');
+  }
+  s+=objs.map(o=>{const p=resolved(sit,k,o.id);return p?symSVG(sit,o,p,{sel:st.sel===o.id}):'';}).join('');
+  if(st.edit&&st.sel&&k>0){const mi=moveInfo(sit,k,st.sel);if(mi){const C=ctrl(mi.S,mi.E,mi.bend);const M={x:(mi.S.x+mi.E.x)/2+C.nx*mi.bend/2,y:(mi.S.y+mi.E.y)/2+C.ny*mi.bend/2};
+    s+=`<g data-handle="${st.sel}"><circle cx="${R(M.x)}" cy="${R(M.y)}" r="0.55" fill="transparent"/><circle cx="${R(M.x)}" cy="${R(M.y)}" r="0.2" fill="#f28c28" stroke="#fff" stroke-width="0.06"/></g>`;}}
+  return s;
+}
+function thumbSVG(sit){return `<svg viewBox="${viewBox(sit.court)}" preserveAspectRatio="xMidYMid meet"><style>text{font-family:-apple-system,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central}</style>${boardInner(sit,{frame:sit.frames.length>1?1:0,diagram:true})}</svg>`;}
+
+/* ---------- ventanas ---------- */
+function modal({title,html='',buttons=[],wide=false,onOpen}){
+  return new Promise(res=>{
+    const ov=document.createElement('div');ov.className='ov';
+    ov.innerHTML=`<div class="md${wide?' wide':''}" role="dialog"><h3>${esc(title)}</h3><div class="mb">${html}</div><div class="mf"></div></div>`;
+    const done=v=>{ov.remove();res(v);};
+    buttons.forEach(b=>{const el=document.createElement('button');el.textContent=b.label;el.className=b.cls||'';el.onclick=()=>{if(b.keep){b.onClick&&b.onClick(ov);return;}done(b.get?b.get(ov):(b.value!==undefined?b.value:true));};ov.querySelector('.mf').appendChild(el);});
+    ov.addEventListener('pointerdown',e=>{if(e.target===ov)done(null);});
+    document.body.appendChild(ov);onOpen&&onOpen(ov,done);
+  });
+}
+function ask(title,value='',ph=''){return modal({title,html:`<input class="in" value="${esc(value)}" placeholder="${esc(ph)}" maxlength="60">`,buttons:[{label:'Cancelar',value:null},{label:'Aceptar',cls:'primary',get:ov=>ov.querySelector('input').value.trim()}],onOpen:ov=>{const i=ov.querySelector('input');setTimeout(()=>{i.focus();i.select();},50);i.onkeydown=e=>{if(e.key==='Enter')ov.querySelector('.primary').click();};}});}
+function confirmDlg(title,msg,ok='Eliminar'){return modal({title,html:`<p>${msg}</p>`,buttons:[{label:'Cancelar',value:false},{label:ok,cls:'danger',value:true}]});}
+function folderOptions(sel){return DB.folders.map(f=>`<option value="${esc(f.id)}" ${f.id===sel?'selected':''}>${esc(f.name)}</option>`).join('')+`<option value="" ${!sel?'selected':''}>Sin carpeta</option>`;}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true;}catch(e){return false;}}
+
+/* ---------- biblioteca ---------- */
+function folderName(id){const f=DB.folders.find(x=>x.id===id);return f?f.name:'Sin carpeta';}
+function renderLibrary(){
+  const cnt=id=>DB.sits.filter(s=>id==='all'?true:id==='none'?!DB.folders.some(f=>f.id===s.folder):s.folder===id).length;
+  const orphan=cnt('none');
+  let h=`<h4>Carpetas</h4><button class="fitem ${S.folder==='all'?'on':''}" data-f="all">Todas<span class="n">${DB.sits.length}</span></button>`;
+  h+=DB.folders.map(f=>`<button class="fitem ${S.folder===f.id?'on':''}" data-f="${esc(f.id)}">${esc(f.name)}<span class="n">${cnt(f.id)}</span>${S.folder===f.id?`<span class="more" data-fm="${esc(f.id)}" role="button" aria-label="Opciones de carpeta">⋯</span>`:''}</button>`).join('');
+  if(orphan)h+=`<button class="fitem ${S.folder==='none'?'on':''}" data-f="none">Sin carpeta<span class="n">${orphan}</span></button>`;
+  h+=`<button class="add" id="btnAddFolder">+ Nueva carpeta</button>`;
+  $('#folders').innerHTML=h;
+  $('#libTitle').textContent=S.folder==='all'?'Todas':S.folder==='none'?'Sin carpeta':folderName(S.folder);
+  const q=$('#search').value.trim().toLowerCase(),so=$('#sort').value;
+  let list=DB.sits.filter(s=>S.folder==='all'||(S.folder==='none'?!DB.folders.some(f=>f.id===s.folder):s.folder===S.folder));
+  if(q)list=list.filter(s=>(s.title+' '+s.desc).toLowerCase().includes(q));
+  list.sort((a,b)=>so==='title'?a.title.localeCompare(b.title,'es'):so==='created'?b.created-a.created:b.updated-a.updated);
+  $('#grid').innerHTML=list.length?list.map(s=>`<div class="card" data-s="${s.id}">${thumbSVG(s)}<div class="ci"><div><div class="ct">${esc(s.title||'Sin título')}</div><div class="cm">${S.folder==='all'?esc(folderName(s.folder))+' · ':''}${s.frames.length-1} ${s.frames.length-1===1?'paso':'pasos'} · ${new Date(s.updated).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</div></div><button class="cbtn" data-cm="${s.id}" aria-label="Opciones">⋯</button></div></div>`).join('')
+    :`<div class="empty">${q?'No hay resultados para esa búsqueda.':'Todavía no hay situaciones aquí.<br>Pulsa «+ Nueva situación» para crear la primera.'}</div>`;
+}
+$('#folders').addEventListener('click',async e=>{
+  const fm=e.target.closest('[data-fm]');
+  if(fm){e.stopPropagation();const f=DB.folders.find(x=>x.id===fm.dataset.fm);
+    const r=await modal({title:'Carpeta «'+f.name+'»',html:'<p class="note">Al eliminar la carpeta, sus situaciones pasan a «Sin carpeta».</p>',buttons:[{label:'Cancelar',value:null},{label:'Eliminar carpeta',cls:'danger',value:'del'},{label:'Cambiar nombre',cls:'primary',value:'ren'}]});
+    if(r==='ren'){const n=await ask('Nuevo nombre',f.name);if(n){f.name=n;saveNow();renderLibrary();}}
+    if(r==='del'&&await confirmDlg('Eliminar carpeta','¿Eliminar la carpeta «'+esc(f.name)+'»? Las situaciones no se borran.')){DB.folders=DB.folders.filter(x=>x!==f);S.folder='all';saveNow();renderLibrary();}
+    return;}
+  const b=e.target.closest('[data-f]');if(b){S.folder=b.dataset.f;renderLibrary();return;}
+  if(e.target.id==='btnAddFolder'){const n=await ask('Nueva carpeta','','Ej.: Sistemas Senior, Calentamientos…');if(n){const f={id:uid(),name:n};DB.folders.push(f);S.folder=f.id;saveNow();renderLibrary();}}
+});
+$('#grid').addEventListener('click',async e=>{
+  const m=e.target.closest('[data-cm]');
+  if(m){e.stopPropagation();const s=DB.sits.find(x=>x.id===m.dataset.cm);
+    const r=await modal({title:s.title||'Sin título',html:`<div class="lbl">Carpeta</div><select id="mvF">${folderOptions(s.folder)}</select>`,buttons:[{label:'Eliminar',cls:'danger',value:'del'},{label:'Duplicar',value:'dup'},{label:'Compartir',value:'share'},{label:'Hecho',cls:'primary',get:ov=>({f:ov.querySelector('#mvF').value})}]});
+    if(r&&r.f!==undefined){if(r.f!==s.folder){s.folder=r.f||null;s.updated=Date.now();saveNow();}renderLibrary();}
+    if(r==='dup'){const c=clone(s);c.id=uid();c.title=s.title+' (copia)';c.created=c.updated=Date.now();DB.sits.push(c);saveNow();renderLibrary();toast('Situación duplicada');}
+    if(r==='share')shareSit(s);
+    if(r==='del'&&await confirmDlg('Eliminar situación','¿Eliminar «'+esc(s.title)+'»? No se puede deshacer.')){DB.sits=DB.sits.filter(x=>x!==s);saveNow();renderLibrary();}
+    return;}
+  const c=e.target.closest('[data-s]');if(c)openSit(DB.sits.find(x=>x.id===c.dataset.s),'edit');
+});
+$('#search').addEventListener('input',renderLibrary);
+$('#sort').addEventListener('change',renderLibrary);
+$('#btnNew').addEventListener('click',()=>{
+  const fid=(S.folder==='all'||S.folder==='none')?(DB.folders[0]?DB.folders[0].id:null):S.folder;
+  const s={id:uid(),title:'Nueva situación',desc:'',folder:fid,court:clone(DB.defaults.court),sym:clone(DB.defaults.sym),objs:[],frames:[{pos:{},moves:{},note:''}],created:Date.now(),updated:Date.now()};
+  DB.sits.push(s);saveNow();openSit(s,'edit');
+});
+$('#btnBackup').addEventListener('click',()=>{
+  modal({title:'Copia de seguridad',html:`<p>La biblioteca se guarda en este dispositivo. Haz una copia de vez en cuando para no perderla o para pasarla a otro iPad.</p><p class="note">${DB.sits.length} situaciones · ${DB.folders.length} carpetas</p>`,
+    buttons:[{label:'Cerrar',value:null},{label:'Importar copia',keep:true,onClick:()=>$('#fileIn').click()},{label:'Copiar como texto',keep:true,onClick:async()=>{toast(await copyText(JSON.stringify(DB))?'Copia copiada al portapapeles':'No se ha podido copiar');}},{label:'Descargar copia',cls:'primary',keep:true,onClick:()=>{
+      try{const blob=new Blob([JSON.stringify({app:'pizarra-tactica',version:1,...DB})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`pizarra-tactica-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}catch(e){toast('No se ha podido descargar; usa «Copiar como texto»');}}}]});
+});
+$('#fileIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());let n=0;
+    (d.folders||[]).forEach(fo=>{if(!DB.folders.some(x=>x.id===fo.id))DB.folders.push(fo);});
+    (d.sits||[]).forEach(s=>{const i=DB.sits.findIndex(x=>x.id===s.id);if(i<0){DB.sits.push(s);n++;}else if((s.updated||0)>(DB.sits[i].updated||0)){DB.sits[i]=s;n++;}});
+    saveNow();document.querySelector('.ov')?.remove();renderLibrary();toast(n+' situaciones importadas o actualizadas');
+  }catch(err){toast('El archivo no es una copia válida');}
+});
+
+/* ---------- editor ---------- */
+const TOOLS=[['select','Mover','<path d="M14 3v22M3 14h22M14 3l-3.5 3.5M14 3l3.5 3.5M14 25l-3.5-3.5M14 25l3.5-3.5M3 14l3.5-3.5M3 14l3.5 3.5M25 14l-3.5-3.5M25 14l-3.5 3.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'],
+  ['att','Atacante','<circle cx="14" cy="14" r="10" fill="#1d4ed8"/><text x="14" y="15" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">1</text>'],
+  ['def','Defensor','<path d="M7 7l14 14M21 7L7 21" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>'],
+  ['ball','Balón','<circle cx="14" cy="14" r="8" fill="#f28c28" stroke="#6b3410" stroke-width="1.4"/><path d="M6 14h16M14 6v16" stroke="#6b3410" stroke-width="1"/>'],
+  ['coach','Entrenador','<rect x="5" y="5" width="18" height="18" rx="3" fill="#fff" stroke="#111827" stroke-width="2"/><text x="14" y="15" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">E</text>'],
+  ['cone','Cono','<path d="M14 5l8 17H6z" fill="#f97316" stroke="#9a3412" stroke-width="1.4" stroke-linejoin="round"/>'],
+  ['text','Texto','<text x="14" y="15" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="serif" fill="currentColor">T</text>']];
+function renderTools(){
+  $('#tools').innerHTML=TOOLS.map(([k,l,ic])=>`<button data-tool="${k}" class="${S.tool===k?'on':''}"><svg viewBox="0 0 28 28">${ic}</svg><span>${l}</span></button>`).join('')+
+  `<hr><button data-quick="att"><svg viewBox="0 0 28 28"><circle cx="9" cy="10" r="5" fill="#1d4ed8"/><circle cx="19" cy="10" r="5" fill="#1d4ed8"/><circle cx="14" cy="19" r="5" fill="#1d4ed8"/></svg><span>+5 ataque</span></button><button data-quick="def"><svg viewBox="0 0 28 28"><path d="M5 6l6 6M11 6l-6 6M17 6l6 6M23 6l-6 6M11 16l6 6M17 16l-6 6" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/></svg><span>+5 defensa</span></button>`;
+}
+$('#tools').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tool]');if(b){S.tool=b.dataset.tool;renderTools();return;}
+  const q=e.target.closest('[data-quick]');if(q)quickFive(q.dataset.quick);
+});
+function pushUndo(){if(S.mode!=='edit')return;S.undo.push(JSON.stringify(S.sit));if(S.undo.length>80)S.undo.shift();}
+function undo(){if(!S.undo.length){toast('No hay nada que deshacer');return;}const r=JSON.parse(S.undo.pop());Object.keys(S.sit).forEach(k=>delete S.sit[k]);Object.assign(S.sit,r);S.frame=Math.min(S.frame,S.sit.frames.length-1);if(S.sel&&!objOf(S.sit,S.sel))S.sel=null;commit(true);}
+function commit(full){if(S.mode==='edit'){S.sit.updated=Date.now();scheduleSave();}renderBoard();renderCtx();renderSteps();if(full)renderSide();}
+function nextNum(kind){const used=S.sit.objs.filter(o=>o.kind===kind).map(o=>+o.label);let n=1;while(used.includes(n))n++;return n;}
+function nearestPlayer(k,p,max=0.95,ex){let best=null,bd=max;S.sit.objs.forEach(o=>{if(!['att','def','coach'].includes(o.kind)||o.id===ex)return;const q=S.sit.frames[k].pos[o.id];if(!q)return;const d=dist(q,p)*(o.kind==='att'?1:1.6);if(d<bd){bd=d;best=o.id;}});return best;}
+async function addObject(kind,p){
+  const o={id:uid(),kind};
+  if(kind==='att'||kind==='def')o.label=String(nextNum(kind));
+  if(kind==='coach')o.label='E';
+  if(kind==='text'){const t=await ask('Texto en la pizarra','','Ej.: Lado débil, 24", Pick & roll…');if(!t)return;o.label=t;}
+  pushUndo();S.sit.objs.push(o);
+  let pos={x:p.x,y:p.y};
+  if(kind==='ball'){const h=nearestPlayer(S.frame,p,1.2);if(h)pos.h=h;}
+  S.sit.frames.forEach(f=>f.pos[o.id]=clone(pos));
+  S.sel=o.id;commit();
+}
+function quickFive(kind){
+  const c=S.sit.court,P=c.type==='half'?mapper(c):mapper(c,'left');
+  const SET=[[8.6,0],[6.3,-5.6],[6.3,5.6],[2.6,-3.6],[2.6,3.6]];
+  pushUndo();const add=[];
+  SET.forEach(([d,l])=>{const o={id:uid(),kind,label:String(nextNum(kind))};S.sit.objs.push(o);const xy=kind==='att'?P(d,l):P(d-1.2,l*0.8);add.push(o);S.sit.frames.forEach(f=>f.pos[o.id]={x:R(xy[0]),y:R(xy[1])});});
+  if(kind==='att'&&!S.sit.objs.some(o=>o.kind==='ball')){const b={id:uid(),kind:'ball'};S.sit.objs.push(b);S.sit.frames.forEach(f=>f.pos[b.id]={x:0,y:0,h:add[0].id});}
+  S.tool='select';renderTools();commit();
+}
+function deleteObj(id){
+  pushUndo();const off=ballOff(S.sit);
+  S.sit.frames.forEach(f=>{Object.keys(f.pos).forEach(bid=>{const p=f.pos[bid];if(p&&p.h===id){const h=f.pos[id];f.pos[bid]={x:h.x+off,y:h.y-off};}});delete f.pos[id];if(f.moves)delete f.moves[id];});
+  S.sit.objs=S.sit.objs.filter(o=>o.id!==id);S.sel=null;commit();
+}
+const same=(a,b)=>a&&b&&Math.abs(a.x-b.x)<1e-6&&Math.abs(a.y-b.y)<1e-6&&(a.h||null)===(b.h||null);
+function propagate(id,k,old){const np=S.sit.frames[k].pos[id];for(let j=k+1;j<S.sit.frames.length;j++){const pj=S.sit.frames[j].pos[id];if(same(pj,old))S.sit.frames[j].pos[id]=clone(np);else break;}}
+
+const svg=$('#board');
+function toSvg(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:0,y:0};}
+function clampP(p){const d=dims(S.sit.court),pd=pad(S.sit.court);return {x:R(Math.max(-pd,Math.min(d.w+pd,p.x))),y:R(Math.max(-pd,Math.min(d.h+pd,p.y)))};}
+function renderBoard(){
+  if(!S.sit)return;svg.setAttribute('viewBox',viewBox(S.sit.court));
+  svg.innerHTML=boardInner(S.sit,{frame:S.frame,anim:S.anim,sel:S.mode==='edit'&&!S.playing?S.sel:null,edit:S.mode==='edit'&&!S.playing});
+}
+svg.addEventListener('pointerdown',e=>{
+  if(S.mode!=='edit'||S.playing||!S.sit)return;e.preventDefault();
+  const p=toSvg(e),hEl=e.target.closest('[data-handle]'),oEl=e.target.closest('[data-id]'),mEl=e.target.closest('[data-move]');
+  if(hEl){pushUndo();S.drag={type:'h',id:hEl.dataset.handle};svg.setPointerCapture(e.pointerId);return;}
+  if(oEl){const id=oEl.dataset.id,f=S.sit.frames[S.frame],rp=resolved(S.sit,S.frame,id);S.sel=id;pushUndo();S.drag={type:'o',id,old:clone(f.pos[id]),start:rp,off:{x:rp.x-p.x,y:rp.y-p.y},moved:false};svg.setPointerCapture(e.pointerId);renderBoard();renderCtx();return;}
+  if(mEl){S.sel=mEl.dataset.move;renderBoard();renderCtx();return;}
+  if(S.tool!=='select'){addObject(S.tool,clampP(p));return;}
+  S.sel=null;renderBoard();renderCtx();
+});
+svg.addEventListener('pointermove',e=>{
+  const d=S.drag;if(!d)return;const p=toSvg(e),f=S.sit.frames[S.frame];
+  if(d.type==='o'){const np=clampP({x:p.x+d.off.x,y:p.y+d.off.y});if(!d.moved&&dist(np,d.start)<0.12)return;d.moved=true;f.pos[d.id]={x:np.x,y:np.y};renderBoard();}
+  else{const mi=moveInfo(S.sit,S.frame,d.id);if(!mi)return;const C=ctrl(mi.S,mi.E,0);const b=2*((p.x-C.x)*C.nx+(p.y-C.y)*C.ny);f.moves=f.moves||{};f.moves[d.id]={...(f.moves[d.id]||{}),bend:R(Math.abs(b)<0.25?0:b)};renderBoard();}
+});
+function endDrag(){
+  const d=S.drag;if(!d)return;S.drag=null;const f=S.sit.frames[S.frame];
+  if(d.type==='o'){
+    if(!d.moved){S.undo.pop();f.pos[d.id]=d.old;renderBoard();renderCtx();return;}
+    const o=objOf(S.sit,d.id);
+    if(o.kind==='ball'){const h=nearestPlayer(S.frame,f.pos[d.id],0.95);if(h)f.pos[d.id]={...f.pos[d.id],h};}
+    propagate(d.id,S.frame,d.old);
+  }
+  commit();
+}
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+function renderCtx(){
+  const el=$('#ctx'),id=S.sel;
+  if(!id||S.mode!=='edit'||S.playing||!objOf(S.sit,id)){el.classList.add('hidden');return;}
+  const o=objOf(S.sit,id);let h=`<span class="k">${KIND[o.kind]}</span>`;
+  if(['att','def','coach'].includes(o.kind))h+=`<input id="cLabel" value="${esc(o.label)}" maxlength="3" aria-label="Número">`;
+  if(o.kind==='text')h+=`<input id="cLabel" class="wide" value="${esc(o.label)}" maxlength="40" aria-label="Texto">`;
+  const mi=moveInfo(S.sit,S.frame,id);
+  if(mi){h+=`<span class="lb">Línea:</span>`+STYLES.map(([v,l])=>`<button data-style="${v}" class="${mi.style===v?'on':''}">${l}</button>`).join('');if(mi.bend)h+=`<button id="cStraight">Recta</button>`;}
+  h+=`<button id="cDel" class="danger">Eliminar</button>`;
+  el.innerHTML=h;el.classList.remove('hidden');
+}
+$('#ctx').addEventListener('click',e=>{
+  const st=e.target.closest('[data-style]');const f=S.sit.frames[S.frame];
+  if(st){pushUndo();f.moves=f.moves||{};f.moves[S.sel]={...(f.moves[S.sel]||{}),style:st.dataset.style};commit();return;}
+  if(e.target.id==='cStraight'){pushUndo();f.moves[S.sel]={...(f.moves[S.sel]||{}),bend:0};commit();return;}
+  if(e.target.id==='cDel')deleteObj(S.sel);
+});
+$('#ctx').addEventListener('focusin',e=>{if(e.target.id==='cLabel')pushUndo();});
+$('#ctx').addEventListener('input',e=>{if(e.target.id==='cLabel'){objOf(S.sit,S.sel).label=e.target.value;S.sit.updated=Date.now();scheduleSave();renderBoard();}});
+
+function renderSteps(){
+  const n=S.sit.frames.length,cur=S.anim?S.anim.k:S.frame;
+  $('#steps').innerHTML=S.sit.frames.map((f,i)=>`<button data-k="${i}" class="${i===cur?'on':''} ${f.note?'has-note':''}">${i===0?'Inicio':'Paso '+i}</button>`).join('');
+  $('#btnDelStep').disabled=n<2;
+  const on=$('#steps .on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#btnPlay').textContent=S.playing?'⏸ Pausa':'▶ Reproducir';
+  if(S.mode==='view'||S.playing)renderSide();
+  else{const lbl=$('#noteLbl'),nt=$('#sNote');if(lbl&&nt){lbl.textContent=S.frame===0?'Explicación de la posición inicial':'Explicación del paso '+S.frame;if(document.activeElement!==nt)nt.value=S.sit.frames[S.frame].note||'';}}
+}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;stop();S.frame=+b.dataset.k;S.sel=null;renderBoard();renderCtx();renderSteps();});
+$('#btnAddStep').addEventListener('click',()=>{stop();pushUndo();const f=S.sit.frames[S.frame];S.sit.frames.splice(S.frame+1,0,{pos:clone(f.pos),moves:{},note:''});S.frame++;S.tool='select';renderTools();commit();toast('Paso '+S.frame+': mueve los jugadores a su nueva posición',2600);});
+$('#btnDelStep').addEventListener('click',async()=>{
+  if(S.sit.frames.length<2)return;stop();
+  if(!await confirmDlg('Eliminar paso','¿Eliminar '+(S.frame===0?'la posición inicial':'el paso '+S.frame)+'?'))return;
+  pushUndo();S.sit.frames.splice(S.frame,1);S.sit.frames[0].moves={};S.frame=Math.max(0,S.frame-1);commit();
+});
+
+/* ---------- reproducción ---------- */
+let raf=null,pauseT=null;
+function stop(){if(!S.playing)return;S.playing=false;S.anim=null;cancelAnimationFrame(raf);clearTimeout(pauseT);renderBoard();renderSteps();renderCtx();}
+function play(single){
+  if(S.playing){stop();return;}
+  const last=S.sit.frames.length-1;if(last<1){toast('Añade al menos un paso con «+ Paso» para reproducir');return;}
+  if(S.frame>=last){if(single){toast('Ya estás en el último paso');return;}S.frame=0;}
+  let k=S.frame+1;S.playing=true;S.sel=null;renderCtx();let t0=null;
+  const tick=ts=>{
+    if(!S.playing)return;if(t0===null){t0=ts;S.anim={k,t:0};renderSteps();}
+    const t=Math.min(1,(ts-t0)/(1500/S.speed));S.anim={k,t};renderBoard();
+    if(t>=1){S.frame=k;S.anim=null;renderBoard();
+      if(single||k>=last){S.playing=false;renderSteps();return;}
+      renderSteps();k++;t0=null;pauseT=setTimeout(()=>{if(S.playing)raf=requestAnimationFrame(tick);},450/S.speed);return;}
+    raf=requestAnimationFrame(tick);
+  };
+  renderSteps();raf=requestAnimationFrame(tick);
+}
+$('#btnPlay').addEventListener('click',()=>play(false));
+$('#btnNext').addEventListener('click',()=>{if(S.playing)stop();play(true);});
+$('#btnFirst').addEventListener('click',()=>{stop();S.frame=0;renderBoard();renderSteps();renderCtx();});
+$('#speed').addEventListener('change',e=>S.speed=+e.target.value);
+
+/* ---------- panel lateral ---------- */
+function renderSide(){
+  const sd=$('#side');sd.classList.toggle('hidden',!S.sideOpen);if(!S.sit)return;
+  const k=S.anim?S.anim.k:S.frame,note=S.sit.frames[k]?.note||'';
+  if(S.mode==='view'){
+    sd.innerHTML=`<button class="x ghost" data-close>✕ Cerrar</button><h2>${esc(S.sit.title||'Sin título')}</h2>${S.sit.desc?`<div class="vdesc">${esc(S.sit.desc)}</div>`:'<div class="note">Sin descripción.</div>'}<h4>${k===0?'Posición inicial':'Paso '+k+' de '+(S.sit.frames.length-1)}</h4><div class="vdesc">${note?esc(note):'<span class="note">—</span>'}</div><div class="hint">Pulsa <b>▶ Reproducir</b> para ver la jugada completa, o <b>Paso ›</b> para avanzar de uno en uno.</div>`;
+    return;
+  }
+  if(S.playing)return;
+  sd.innerHTML=`<button class="x ghost" data-close>✕ Cerrar</button>
+  <label for="sFolder">Carpeta</label><select id="sFolder">${folderOptions(S.sit.folder)}</select>
+  <label for="sDesc">Descripción de la situación</label><textarea id="sDesc" rows="8" placeholder="Objetivo, lecturas, claves de ejecución…">${esc(S.sit.desc)}</textarea>
+  <label for="sNote" id="noteLbl">${S.frame===0?'Explicación de la posición inicial':'Explicación del paso '+S.frame}</label><textarea id="sNote" rows="4" placeholder="Qué pasa en este paso…">${esc(note)}</textarea>
+  <div class="hint"><b>Cómo se usa:</b> coloca a los jugadores en «Inicio». Pulsa <b>+ Paso</b> y arrastra a quien se mueve: la flecha se dibuja sola. Arrastra el balón hasta otro jugador para hacer un pase. Toca un jugador para cambiar el tipo de línea (bote, bloqueo…) o curvarla con el punto naranja.</div>`;
+}
+$('#side').addEventListener('input',e=>{
+  if(e.target.id==='sDesc')S.sit.desc=e.target.value;
+  else if(e.target.id==='sNote'){S.sit.frames[S.frame].note=e.target.value;}
+  else return;S.sit.updated=Date.now();scheduleSave();
+});
+$('#side').addEventListener('change',e=>{if(e.target.id==='sFolder'){S.sit.folder=e.target.value||null;S.sit.updated=Date.now();scheduleSave();}if(e.target.id==='sNote')renderSteps();});
+$('#side').addEventListener('click',e=>{if(e.target.closest('[data-close]')){S.sideOpen=false;renderSide();}});
+$('#btnInfo').addEventListener('click',()=>{S.sideOpen=!S.sideOpen;renderSide();});
+
+/* ---------- pista y símbolos ---------- */
+function legendSVG(sym,court){
+  const rows=[['move','Desplazamiento'],['dribble','Bote'],['pass','Pase'],['screen','Bloqueo']];
+  const sit={sym,court,objs:[],frames:[]};
+  let s=`<rect x="0" y="0" width="24" height="${rows.length*1.3+2.3}" rx="0.4" fill="${court.floor}"/>`;
+  rows.forEach(([st,l],i)=>{const y=0.9+i*1.3;s+=lineSVG({x:0.6,y},{x:6.6,y},0,st,sym,0,0)+`<text x="7.4" y="${y}" fill="${sym.lineColor}" font-size="0.6" font-weight="600" font-family="sans-serif" dominant-baseline="central">${l}</text>`;});
+  const yy=rows.length*1.3+1.1;
+  s+=symSVG(sit,{id:'a',kind:'att',label:'1'},{x:13,y:1.5})+`<text x="14" y="1.5" fill="${sym.lineColor}" font-size="0.6" font-family="sans-serif" dominant-baseline="central">Atacante</text>`;
+  s+=symSVG(sit,{id:'d',kind:'def',label:'1'},{x:13,y:3})+`<text x="14" y="3" fill="${sym.lineColor}" font-size="0.6" font-family="sans-serif" dominant-baseline="central">Defensor</text>`;
+  s+=symSVG(sit,{id:'b',kind:'ball'},{x:13,y:4.5})+`<text x="14" y="4.5" fill="${sym.lineColor}" font-size="0.6" font-family="sans-serif" dominant-baseline="central">Balón</text>`;
+  s+=symSVG(sit,{id:'c',kind:'coach',label:'E'},{x:19.6,y:1.5})+`<text x="20.6" y="1.5" fill="${sym.lineColor}" font-size="0.6" font-family="sans-serif" dominant-baseline="central">Entren.</text>`;
+  s+=symSVG(sit,{id:'n',kind:'cone'},{x:19.6,y:3})+`<text x="20.6" y="3" fill="${sym.lineColor}" font-size="0.6" font-family="sans-serif" dominant-baseline="central">Cono</text>`;
+  return `<svg viewBox="0 0 24 ${R(yy+1.2)}" style="font-weight:700"><style>text{text-anchor:start}g text{text-anchor:middle;dominant-baseline:central;font-family:sans-serif;font-weight:700}</style>${s}</svg>`;
+}
+function aspectHTML(){
+  const c=S.sit.court,y=S.sit.sym;
+  const seg=(k,opts,v)=>`<div class="seg" data-seg="${k}">${opts.map(([a,b])=>`<button data-v="${a}" class="${v===a?'on':''}">${b}</button>`).join('')}</div>`;
+  const col=(k,l,v)=>`<label><input type="color" data-k="${k}" value="${v}">${l}</label>`;
+  const chk=(k,l,v)=>`<label><input type="checkbox" data-k="${k}" ${v?'checked':''}>${l}</label>`;
+  const rng=(k,l,v,a,b,st)=>`<label>${l}<input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
+  return `<div class="sec"><h4>Pista</h4>
+  ${seg('court.type',[['half','Medio campo'],['full','Campo completo'],['blank','Pizarra libre']],c.type)}
+  <div id="orientRow" ${c.type!=='half'?'hidden':''}>${seg('court.orient',[['top','Canasta arriba'],['bottom','Canasta abajo']],c.orient)}</div>
+  <div class="lbl">Estilos rápidos</div>
+  <div class="presets">${Object.entries(PRESETS).map(([k,p])=>`<button data-preset="${k}" style="background:${p.floor};color:${p.lines==='#ffffff'||p.lines==='#f8fafc'||p.lines==='#e5e7eb'?p.lines:'#1f2937'}">${p.name}</button>`).join('')}</div>
+  <div class="row">${col('court.floor','Suelo',c.floor)}${col('court.lines','Líneas',c.lines)}${col('court.paint','Zona',c.paint)}${col('court.outside','Exterior',c.outside)}</div>
+  <div class="row">${chk('court.three','Línea de 3',c.three)}${chk('court.paintOn','Zona',c.paintOn)}${chk('court.ftCircle','Círculo de tiros libres',c.ftCircle)}${chk('court.noCharge','Semicírculo de no carga',c.noCharge)}${chk('court.center','Círculo central',c.center)}</div>
+  <div class="row">${rng('court.lineW','Grosor de líneas',c.lineW,0.04,0.16,0.01)}</div></div>
+  <div class="sec"><h4>Simbología</h4>
+  <div class="lbl">Atacantes</div><div class="row">${seg('sym.attShape',[['solid','Círculo relleno'],['outline','Círculo'],['number','Solo número']],y.attShape)}${col('sym.attColor','Color',y.attColor)}</div>
+  <div class="lbl">Defensores</div><div class="row">${seg('sym.defShape',[['x','Aspa'],['xnum','X + número'],['triangle','Triángulo'],['solid','Círculo relleno']],y.defShape)}${col('sym.defColor','Color',y.defColor)}</div>
+  <div class="row">${col('sym.ballColor','Balón',y.ballColor)}${col('sym.lineColor','Flechas y textos',y.lineColor)}</div>
+  <div class="row">${rng('sym.size','Tamaño de símbolos',y.size,0.6,1.6,0.05)}${rng('sym.lineW','Grosor de flechas',y.lineW,0.04,0.16,0.01)}</div>
+  <div class="legend" id="legend">${legendSVG(y,c)}</div></div>`;
+}
+$('#btnAspect').addEventListener('click',()=>{
+  pushUndo();const before=JSON.stringify([S.sit.court,S.sit.sym]);
+  const set=(k,v)=>{const [a,b]=k.split('.');(a==='court'?S.sit.court:S.sit.sym)[b]=v;};
+  const refresh=ov=>{renderBoard();ov.querySelector('#legend').innerHTML=legendSVG(S.sit.sym,S.sit.court);S.sit.updated=Date.now();scheduleSave();};
+  modal({title:'Pista y símbolos',wide:true,html:aspectHTML(),
+    buttons:[{label:'Restablecer',keep:true,onClick:ov=>{S.sit.court=clone(DB.defaults.court);S.sit.sym=clone(DB.defaults.sym);ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);}},
+      {label:'Usar en nuevas situaciones',keep:true,onClick:()=>{DB.defaults={court:clone(S.sit.court),sym:clone(S.sit.sym)};saveNow();toast('Guardado como predeterminado');}},
+      {label:'Hecho',cls:'primary',value:true}],
+    onOpen:ov=>{
+      ov.querySelector('.mb').addEventListener('click',e=>{
+        const pr=e.target.closest('[data-preset]');
+        if(pr){const p=PRESETS[pr.dataset.preset];Object.assign(S.sit.court,{floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside,preset:pr.dataset.preset});S.sit.sym.lineColor=p.symLine;ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);return;}
+        const b=e.target.closest('[data-seg] [data-v]');if(!b)return;const k=b.parentNode.dataset.seg;set(k,b.dataset.v);
+        b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+        if(k==='court.type')ov.querySelector('#orientRow').hidden=b.dataset.v!=='half';
+        refresh(ov);
+      });
+      ov.querySelector('.mb').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value);refresh(ov);});
+    }}).then(()=>{if(JSON.stringify([S.sit.court,S.sit.sym])===before)S.undo.pop();commit();});
+});
+
+/* ---------- compartir ---------- */
+function b64u(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64u(str){const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
+function shareable(sit){const r=n=>Math.round(n*100)/100;return {v:1,title:sit.title,desc:sit.desc,court:sit.court,sym:sit.sym,objs:sit.objs,frames:sit.frames.map(f=>({pos:Object.fromEntries(Object.entries(f.pos).map(([k,p])=>[k,p.h?{x:r(p.x),y:r(p.y),h:p.h}:{x:r(p.x),y:r(p.y)}])),moves:f.moves||{},note:f.note||''}))};}
+async function encodeSit(sit){
+  const json=JSON.stringify(shareable(sit));
+  if(window.CompressionStream){try{const st=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(st).arrayBuffer()));}catch(e){}}
+  return 'j'+b64u(new TextEncoder().encode(json));
+}
+async function decodeSit(code){
+  let json;
+  if(code[0]==='z'){const st=new Blob([unb64u(code.slice(1))]).stream().pipeThrough(new DecompressionStream('deflate-raw'));json=await new Response(st).text();}
+  else json=new TextDecoder().decode(unb64u(code.slice(1)));
+  const d=JSON.parse(json);
+  return {id:'compartida',title:d.title||'',desc:d.desc||'',folder:null,court:Object.assign(makeCourt(),d.court),sym:Object.assign(clone(DEF_SYM),d.sym),objs:d.objs||[],frames:(d.frames&&d.frames.length?d.frames:[{pos:{},moves:{},note:''}]),created:Date.now(),updated:Date.now()};
+}
+async function shareSit(sit){
+  const link=location.href.split('#')[0]+'#v='+await encodeSit(sit);
+  modal({title:'Compartir «'+(sit.title||'Sin título')+'»',html:`<p>Cualquiera con este enlace puede ver la situación animada en el navegador, con su descripción. No necesita instalar nada ni tener cuenta, y no puede modificar tu original.</p><div class="linkbox"><input class="in" readonly value="${esc(link)}"></div><p class="note">El enlace guarda la jugada tal como está ahora. Si la cambias después, comparte un enlace nuevo.</p>`,
+    buttons:[{label:'Cerrar',value:null},{label:'Probar enlace',keep:true,onClick:()=>{location.href=link;}},
+      ...(navigator.share?[{label:'Compartir…',keep:true,onClick:async()=>{try{await navigator.share({title:sit.title,text:sit.title,url:link});}catch(e){}}}]:[]),
+      {label:'Copiar enlace',cls:'primary',keep:true,onClick:async ov=>{if(await copyText(link))toast('Enlace copiado');else{const i=ov.querySelector('input');i.focus();i.select();toast('Selecciona el enlace y cópialo');}}}]});
+}
+$('#btnShare').addEventListener('click',()=>shareSit(S.sit));
+$('#btnSave').addEventListener('click',async()=>{
+  const r=await modal({title:'Guardar en mi biblioteca',html:`<div class="lbl">Carpeta</div><select id="svF">${folderOptions(DB.folders[0]?.id)}</select>`,buttons:[{label:'Cancelar',value:null},{label:'Guardar',cls:'primary',get:ov=>ov.querySelector('#svF').value}]});
+  if(r===null)return;const s=clone(S.sit);s.id=uid();s.folder=r||null;s.created=s.updated=Date.now();DB.sits.push(s);saveNow();
+  history.replaceState(null,'',location.href.split('#')[0]);openSit(s,'edit');toast('Guardada en tu biblioteca');
+});
+
+/* ---------- navegación ---------- */
+function openSit(sit,mode){
+  stop();S.sit=sit;S.mode=mode;S.frame=0;S.sel=null;S.undo=[];S.tool='select';S.anim=null;
+  document.body.classList.toggle('viewing',mode==='view');
+  $('#library').classList.add('hidden');$('#editor').classList.remove('hidden');
+  $('#title').value=sit.title;$('#vTitle').textContent=sit.title||'Situación compartida';
+  $('#btnBack').textContent=mode==='view'?'‹ Mi pizarra':'‹ Biblioteca';
+  if(mode==='view')S.sideOpen=window.innerWidth>1050;
+  renderTools();renderBoard();renderSteps();renderSide();renderCtx();
+}
+function showLibrary(){stop();saveNow();S.sit=null;document.body.classList.remove('viewing');$('#editor').classList.add('hidden');$('#library').classList.remove('hidden');renderLibrary();}
+$('#btnBack').addEventListener('click',()=>{if(S.mode==='view')history.replaceState(null,'',location.href.split('#')[0]);showLibrary();});
+$('#title').addEventListener('input',e=>{S.sit.title=e.target.value;S.sit.updated=Date.now();scheduleSave();});
+$('#btnUndo').addEventListener('click',undo);
+document.addEventListener('keydown',e=>{
+  if(!S.sit||S.mode!=='edit'||$('.ov'))return;const tag=document.activeElement.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
+  else if((e.key==='Delete'||e.key==='Backspace')&&S.sel){e.preventDefault();deleteObj(S.sel);}
+  else if(e.key===' '){e.preventDefault();play(false);}
+});
+async function route(){
+  const h=location.hash;
+  if(h.startsWith('#v=')){try{openSit(await decodeSit(h.slice(3)),'view');return;}catch(e){toast('El enlace no es válido o está incompleto');}}
+  if(S.view!=='library'||!S.sit)showLibrary();
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('pagehide',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
+window.addEventListener('resize',()=>{if(S.sit)renderBoard();});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+route();
+}
+</script>
+</body>
+</html>
