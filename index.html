@@ -51,6 +51,8 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .pill{background:var(--fill);border-radius:18px;min-height:36px;padding:0 14px;font-weight:600;font-size:15px}
 #splash{position:fixed;inset:0;z-index:200;background:#1c1c1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;transition:opacity .45s ease,transform .45s ease}
 #splash .spc{position:absolute;inset:4%;width:92%;height:92%}
+#splash::before{content:"";position:absolute;left:50%;top:50%;width:min(560px,120vw);height:min(560px,120vw);transform:translate(-50%,-50%);background:radial-gradient(circle,#1c1c1e 38%,rgba(28,28,30,.85) 52%,rgba(28,28,30,0) 70%);pointer-events:none}
+@media (max-width:600px){#splash .spc{inset:6% 8%;width:84%;height:88%}#splash .spc g{stroke-opacity:.2}#splash .spi{width:112px;height:112px}#splash b{font-size:28px}}
 #splash .spc.h{display:none}@media (orientation:landscape){#splash .spc.v{display:none}#splash .spc.h{display:block}}
 #splash .spc path,#splash .spc circle{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s cubic-bezier(.6,.1,.3,1) forwards}
 #splash .spc circle{animation-delay:.25s}
@@ -117,6 +119,8 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .card{position:relative}.card .pick{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:14px;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 2px #c7c7cc;display:flex;align-items:center;justify-content:center;color:#fff;z-index:1}
 .card.picked{box-shadow:0 0 0 3px var(--org)}.card.picked .pick{background:var(--org);box-shadow:none}.card .pick .ic{width:18px;height:18px}
 .selbar{position:fixed;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-radius:22px;padding:8px 8px 8px 18px;box-shadow:0 12px 40px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.06);z-index:30;animation:toastIn .3s cubic-bezier(.2,.9,.3,1.2);white-space:nowrap}
+.lib-body #btnSel .tx{margin-left:2px}#btnSel.on{background:rgba(242,140,40,.14)}
+@media (max-width:600px){.lib-body #btnSel .tx{display:none}.selbar{left:12px;right:12px;transform:none;padding-left:14px;font-size:14px}.selbar span{flex:1}}
 .selbar button{border-radius:16px;display:inline-flex;align-items:center;gap:6px}.selbar .ic{width:20px;height:20px}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:70px 20px}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
@@ -129,7 +133,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver"><img class="sig" src="ao15-light.svg" alt="AO15">v29</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver"><img class="sig" src="ao15-light.svg" alt="AO15">v30</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -137,7 +141,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
         <div class="r">
           <label class="searchf"><i data-ic="search"></i><input id="search" type="search" placeholder="Buscar" autocomplete="off"></label>
           <label class="iconbtn sortw" aria-label="Ordenar"><i data-ic="sort"></i><select id="sort"><option value="updated">Últimas modificadas</option><option value="title">Nombre (A-Z)</option><option value="created">Fecha de creación</option></select></label>
-          <button id="btnSel" class="iconbtn" aria-label="Seleccionar"><span class="tx">Seleccionar</span></button>
+          <button id="btnSel" class="iconbtn" aria-label="Seleccionar"><i data-ic="selbox"></i><span class="tx">Seleccionar</span></button>
           <button id="btnNew" class="iconbtn accent" aria-label="Nueva situación"><i data-ic="plus"></i>Nueva</button>
         </div>
       </div>
@@ -230,7 +234,8 @@ body.ownview .not-own{display:none!important}
 body.viewing.ownview #btnShare{display:inline-flex!important}
 body.recipient #btnBack,body.recipient #btnSave,body.recipient #btnEdit,body.recipient #btnShare,body.recipient .ibanner{display:none!important}
 .badlink{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);text-align:center;padding:30px}.badlink b{color:var(--ink);font-size:20px}
-@media (max-width:600px){.navback span{display:none}.vtitle,.title-in{max-width:46vw}.bar .r .iconbtn{min-width:40px;padding:0 6px}}
+@media (max-width:600px){.navback span{display:none}#editor .bar{grid-template-columns:auto minmax(0,1fr) auto;gap:2px}#editor .bar .c{min-width:0}.vtitle,.title-in{max-width:none;width:100%;font-size:16px;text-align:left;padding:7px 6px}.bar .r .iconbtn{min-width:38px;padding:0 4px}#btnCBA{display:none}
+ .timeline{gap:6px;padding-top:6px}.timeline .pc{gap:0}.timeline .pc.edit-only{margin-left:auto}.playbtn{width:44px;height:44px;min-height:44px}#speed{min-height:30px;font-size:13px;padding:0 6px}.timeline .iconbtn.accent{padding:0 12px}}
 @media (max-width:700px){.tools{width:64px}.tools button span{display:none}.timeline{flex-wrap:wrap}.steps{order:3;flex-basis:100%}.iconbtn .tx{display:none}}
 </style>
 <section id="editor" class="view hidden">
@@ -385,7 +390,7 @@ const ICONS={chevL:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>',shareIOS:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 10H5.5A1.5 1.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-7a1.5 1.5 0 0 0-1.5-1.5H18"/>',addHome:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
  edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
- check:'<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3"/>',
+ selbox:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3"/>',
  more:'<circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/>',folderPlus:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10.5v6M9 13.5h6"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const I=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
 document.querySelectorAll('i[data-ic]').forEach(e=>e.innerHTML=I(e.dataset.ic));
@@ -707,7 +712,7 @@ $('#grid').addEventListener('click',async e=>{
 });
 $('#search').addEventListener('input',renderLibrary);
 S.selecting=false;S.sel2=new Set();
-function setSelecting(on){S.selecting=on;S.sel2=new Set();$('#btnSel .tx').textContent=on?'Cancelar':'Seleccionar';renderLibrary();renderSelBar();}
+function setSelecting(on){S.selecting=on;S.sel2=new Set();$('#btnSel .tx').textContent=on?'Cancelar':'Seleccionar';$('#btnSel').classList.toggle('on',on);renderLibrary();renderSelBar();}
 function renderSelBar(){let b=$('#selbar');if(!S.selecting){b&&b.remove();return;}
   if(!b){b=document.createElement('div');b.id='selbar';b.className='selbar';document.body.appendChild(b);
     b.addEventListener('click',e=>{const t=e.target.closest('[data-sb]');if(!t)return;
