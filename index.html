@@ -112,7 +112,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v18</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v19</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -527,7 +527,8 @@ function symSVG(sit,o,p,opt={}){
 }
 const ORDER={cone:0,text:1,def:2,att:3,coach:4,ball:5};
 const sorted=sit=>sit.objs.slice().sort((a,b)=>ORDER[a.kind]-ORDER[b.kind]);
-const ordOf=(sit,k,id)=>(((sit.frames[k]||{}).moves||{})[id]||{}).ord||1;
+function isPasser(sit,k,id){if(k<1)return false;const a=sit.frames[k-1].pos,b=sit.frames[k].pos;return sit.objs.some(o=>o.kind==='ball'&&a[o.id]&&a[o.id].h===id&&b[o.id]&&b[o.id].h!==id);}
+function ordOf(sit,k,id){const m=(((sit.frames[k]||{}).moves||{})[id]||{});if(m.ord)return m.ord;const o=objOf(sit,id);return o&&o.kind!=='ball'&&isPasser(sit,k,id)&&moveInfo(sit,k,id)?2:1;}
 function slots(sit,k){if(k<1||!sit.frames[k])return [1];const u=new Set();sit.objs.forEach(o=>{if(moveInfo(sit,k,o.id))u.add(ordOf(sit,k,o.id));});const a=[...u].sort((x,y)=>x-y);return a.length?a:[1];}
 function localT(sit,k,t,id){const U=slots(sit,k);if(U.length<2)return t;const i=U.indexOf(ordOf(sit,k,id));if(i<0)return t;return Math.max(0,Math.min(1,t*U.length-i));}
 function animPos(sit,k,t,id){
@@ -769,7 +770,7 @@ function renderCtx(){
 $('#ctx').addEventListener('click',e=>{
   const st=e.target.closest('[data-style]');const f=S.sit.frames[S.frame];
   if(st){pushUndo();f.moves=f.moves||{};f.moves[S.sel]={...(f.moves[S.sel]||{}),style:st.dataset.style};commit();return;}
-  const ob=e.target.closest('[data-ord]');if(ob){pushUndo();f.moves=f.moves||{};const m={...(f.moves[S.sel]||{})};const v=+ob.dataset.ord;if(v===1)delete m.ord;else m.ord=v;f.moves[S.sel]=m;commit();return;}
+  const ob=e.target.closest('[data-ord]');if(ob){pushUndo();f.moves=f.moves||{};const m={...(f.moves[S.sel]||{})};m.ord=+ob.dataset.ord;f.moves[S.sel]=m;commit();return;}
   const cb=e.target.closest('[data-col]');if(cb){pushUndo();f.moves=f.moves||{};const m={...(f.moves[S.sel]||{})};if(cb.dataset.col)m.color=cb.dataset.col;else delete m.color;f.moves[S.sel]=m;commit();return;}
   if(e.target.id==='cStraight'){pushUndo();f.moves[S.sel]={...(f.moves[S.sel]||{}),bend:0};commit();return;}
   const vb=e.target.closest('[data-var]');if(vb){pushUndo();objOf(S.sit,S.sel).variant=vb.dataset.var;commit();return;}
