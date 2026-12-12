@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/>
-<path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/>
-<text x="256" y="268" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text>
-<circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1c1c1e"/>
+<text x="174" y="256" dy=".36em" text-anchor="middle" font-family="-apple-system,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="205" fill="#ffffff">A</text>
+<circle cx="338" cy="256" r="82" fill="none" stroke="#ffffff" stroke-width="25.6"/>
+<path d="M284 200q22 56 0 112M392 200q-22 56 0 112" stroke="#ffffff" stroke-width="8" fill="none" opacity=".45"/>
+<text x="338" y="256" dy=".36em" text-anchor="middle" font-family="-apple-system,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="60" fill="#f28c28">15</text></svg>
