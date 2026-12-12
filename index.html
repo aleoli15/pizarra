@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -29,6 +29,7 @@ button.ghost{background:transparent;border-color:transparent}
 .hidden{display:none!important}
 .view{position:fixed;inset:0;display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));background:var(--navy);color:#fff;flex:none}
+@media (display-mode:standalone){.bar{padding-top:calc(env(safe-area-inset-top,0px) + 26px)}}
 .bar button{background:var(--navy2);border-color:#2c3e66;color:#fff}
 .bar button.primary{background:var(--org);border-color:var(--org)}
 .bar .sp{flex:1}
@@ -67,7 +68,7 @@ button.ghost{background:transparent;border-color:transparent}
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1d2d50"/><circle cx="32" cy="32" r="17" fill="#f28c28"/><path d="M15 32h34M32 15v34M20 20c7 7 7 17 0 24M44 20c-7 7-7 17 0 24" stroke="#14213d" stroke-width="2.4" fill="none"/></svg>Pizarra táctica</div>
     <span class="sp"></span>
-    <span id="ver" style="font-size:12px;color:#8ea0c4;white-space:nowrap">v6 · 12/12</span>
+    <span id="ver" style="font-size:12px;color:#8ea0c4;white-space:nowrap">v7 · 12/12</span>
     <button id="btnBackup">Copia de seguridad</button>
     <button id="btnNew" class="primary">+ Nueva situación</button>
   </header>
