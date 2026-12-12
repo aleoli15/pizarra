@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pizarra">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#ffffff">
 <title>Pizarra táctica</title>
 <meta name="claude:search" content="Pizarra táctica de baloncesto para iPad: colocas atacantes, defensores, balón y conos sobre medio campo o campo completo, los mueves paso a paso y reproduces la jugada animada con flechas de desplazamiento, bote, pase y bloqueo. Incluye biblioteca por carpetas, descripción de cada situación y enlaces para compartir. Similar a un playbook o tactic board de entrenador.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,7 +18,7 @@
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-html{background:var(--navy)}
+html{background:#fff}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 input,textarea,select{font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 button{font:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px}
@@ -28,9 +28,9 @@ button.danger{color:var(--red);border-color:#f3c2c2}
 button.ghost{background:transparent;border-color:transparent}
 .hidden{display:none!important}
 .view{position:fixed;inset:0;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));background:var(--navy);color:#fff;flex:none}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));background:#fff;color:var(--navy);flex:none;border-bottom:1px solid var(--line)}
 @media (display-mode:standalone){.bar{padding-top:calc(env(safe-area-inset-top,0px) + 26px)}}
-.bar button{background:var(--navy2);border-color:#2c3e66;color:#fff}
+.bar button{background:#f1f4f9;border-color:var(--line);color:var(--navy)}
 .bar button.primary{background:var(--org);border-color:var(--org)}
 .bar .sp{flex:1}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;white-space:nowrap}
@@ -68,7 +68,7 @@ button.ghost{background:transparent;border-color:transparent}
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1d2d50"/><circle cx="32" cy="32" r="17" fill="#f28c28"/><path d="M15 32h34M32 15v34M20 20c7 7 7 17 0 24M44 20c-7 7-7 17 0 24" stroke="#14213d" stroke-width="2.4" fill="none"/></svg>Pizarra táctica</div>
     <span class="sp"></span>
-    <span id="ver" style="font-size:12px;color:#8ea0c4;white-space:nowrap">v7 · 12/12</span>
+    <span id="ver" style="font-size:12px;color:#94a3b8;white-space:nowrap">v8 · 12/12</span>
     <button id="btnBackup">Copia de seguridad</button>
     <button id="btnNew" class="primary">+ Nueva situación</button>
   </header>
@@ -90,8 +90,8 @@ button.ghost{background:transparent;border-color:transparent}
 </section>
 
 <style>
-.title-in{flex:1;max-width:420px;background:var(--navy2);border:1px solid #2c3e66;color:#fff;border-radius:10px;padding:7px 10px;font-weight:600}
-.title-in::placeholder{color:#8ea0c4}
+.title-in{flex:1;max-width:420px;background:#f4f6fa;border:1px solid var(--line);color:var(--navy);border-radius:10px;padding:7px 10px;font-weight:600}
+.title-in::placeholder{color:#94a3b8}
 .vtitle{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ed-main{flex:1;display:flex;overflow:hidden;position:relative}
 .tools{width:78px;flex:none;background:#fff;border-right:1px solid var(--line);padding:8px 6px 8px calc(6px + var(--sl));display:flex;flex-direction:column;gap:5px;overflow:auto}
