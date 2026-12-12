@@ -49,10 +49,17 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .iconbtn.danger{color:var(--red)}
 .iconbtn.accent{background:var(--org);color:#fff;min-width:40px;min-height:40px;border-radius:20px;padding:0 14px}
 .pill{background:var(--fill);border-radius:18px;min-height:36px;padding:0 14px;font-weight:600;font-size:15px}
+#splash{position:fixed;inset:0;z-index:200;background:#f28c28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;transition:opacity .45s ease,transform .45s ease}
+#splash svg{width:150px;height:150px;border-radius:34px;background:rgba(255,255,255,.12);margin-bottom:14px;animation:spl .7s cubic-bezier(.2,.9,.3,1.3)}
+#splash b{font-size:32px;font-weight:800;letter-spacing:-.02em}
+#splash span{font-size:16px;opacity:.85}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+@keyframes spl{from{transform:scale(.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="splash"><svg viewBox="0 0 512 512"><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".45" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg><b>Pizarra</b><span>Táctica de baloncesto</span></div>
 
 <style>
 .lib-main{flex:1;display:flex;overflow:hidden}
@@ -105,7 +112,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v17</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v18</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -485,7 +492,7 @@ function autoAngle(sit,o,P,me){
 function angleStatic(sit,k,o,me){const raw=sit.frames[k]&&sit.frames[k].pos[o.id];if(raw&&raw.r!=null)return raw.r;return autoAngle(sit,o,id=>resolved(sit,k,id),me);}
 function angleAnim(sit,k,t,o,me){
   const a=sit.frames[k-1].pos[o.id],b=sit.frames[k].pos[o.id];
-  if((a&&a.r!=null)||(b&&b.r!=null)){const A=angleStatic(sit,k-1,o,resolved(sit,k-1,o.id)),B=angleStatic(sit,k,o,resolved(sit,k,o.id));const d=((B-A+540)%360)-180;return A+d*ease(t);}
+  if((a&&a.r!=null)||(b&&b.r!=null)){const A=angleStatic(sit,k-1,o,resolved(sit,k-1,o.id)),B=angleStatic(sit,k,o,resolved(sit,k,o.id));const d=((B-A+540)%360)-180;return A+d*ease(localT(sit,k,t,o.id));}
   return autoAngle(sit,o,id=>animPos(sit,k,t,id),me);
 }
 const withA=(o,p,fa)=>p&&o.kind==='def'?{...p,a:fa()}:p;
@@ -520,12 +527,18 @@ function symSVG(sit,o,p,opt={}){
 }
 const ORDER={cone:0,text:1,def:2,att:3,coach:4,ball:5};
 const sorted=sit=>sit.objs.slice().sort((a,b)=>ORDER[a.kind]-ORDER[b.kind]);
+const ordOf=(sit,k,id)=>(((sit.frames[k]||{}).moves||{})[id]||{}).ord||1;
+function slots(sit,k){if(k<1||!sit.frames[k])return [1];const u=new Set();sit.objs.forEach(o=>{if(moveInfo(sit,k,o.id))u.add(ordOf(sit,k,o.id));});const a=[...u].sort((x,y)=>x-y);return a.length?a:[1];}
+function localT(sit,k,t,id){const U=slots(sit,k);if(U.length<2)return t;const i=U.indexOf(ordOf(sit,k,id));if(i<0)return t;return Math.max(0,Math.min(1,t*U.length-i));}
 function animPos(sit,k,t,id){
   const o=objOf(sit,id),a=sit.frames[k-1].pos[id],b=sit.frames[k].pos[id];
   if(!b)return null;if(!a)return resolved(sit,k,id);
-  const m=(sit.frames[k].moves||{})[id]||{},bend=m.bend||0,off=ballOff(sit);
+  const m=(sit.frames[k].moves||{})[id]||{},bend=m.bend||0,off=ballOff(sit),lt=localT(sit,k,t,id),multi=slots(sit,k).length>1;
   if(o.kind==='ball'){
     if(a.h&&b.h&&a.h===b.h){const h=animPos(sit,k,t,a.h);return h?{x:h.x+off,y:h.y-off}:resolved(sit,k,id);}
+    if(multi){const at=h=>{const q=animPos(sit,k,t,h);return q?{x:q.x+off,y:q.y-off}:null;};
+      const S=(a.h&&at(a.h))||{x:a.x,y:a.y},E=(b.h&&at(b.h))||{x:b.x,y:b.y};
+      if(lt<=0)return S;if(lt>=1)return E;return bez(S,ctrl(S,E,bend),E,ease(lt));}
     const T0=a.h?0.35:0;
     const sh=a.h?animPos(sit,k,Math.min(t,T0),a.h):null;
     const S=sh?{x:sh.x+off,y:sh.y-off}:{x:a.x,y:a.y};
@@ -535,7 +548,12 @@ function animPos(sit,k,t,id){
     const tt=(t-T0)/(1-T0);return bez(S,ctrl(S,E,bend),E,ease(tt));
   }
   if(dist(a,b)<0.01)return {x:b.x,y:b.y};
-  return bez(a,ctrl(a,b,bend),b,ease(t));
+  return bez(a,ctrl(a,b,bend),b,ease(lt));
+}
+function ordBadges(sit,k){
+  if(slots(sit,k).length<2)return '';const z=sit.sym.size;
+  return sit.objs.map(o=>{const mi=moveInfo(sit,k,o.id);if(!mi)return '';const p=curvePts(mi.S,mi.E,mi.bend,20),c=cumLen(p),q=pointAt(p,c,c[c.length-1]*0.5),r=0.27*z,nx=-q.ty*0.42*z,ny=q.tx*0.42*z;
+    return `<g pointer-events="none" transform="translate(${R(q.x+nx)} ${R(q.y+ny)})"><circle r="${R(r)}" fill="#f28c28" stroke="#fff" stroke-width="${R(0.05*z)}"/><text dy="0.36em" fill="#fff" font-size="${R(0.34*z)}" font-weight="800" text-anchor="middle">${ordOf(sit,k,o.id)}</text></g>`;}).join('');
 }
 function boardInner(sit,st){
   let s=courtSVG(sit.court);const objs=sorted(sit),k=st.frame;
@@ -547,12 +565,14 @@ function boardInner(sit,st){
   }
   if(st.diagram){
     s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,null,mi.color):'';}).join('');
+    s+=ordBadges(sit,k);
     const kf=Math.max(0,k-1);s+=objs.map(o=>{const p=resolved(sit,kf,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,kf,o,p))):'';}).join('');
     return s;
   }
   if(k>0){
     s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);if(!mi||o.kind==='ball')return '';const p=resolved(sit,k-1,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,k-1,o,p)),{ghost:true}):'';}).join('');
     s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,st.edit?o.id:null,mi.color):'';}).join('');
+    s+=ordBadges(sit,k);
   }
   s+=objs.map(o=>{const p=resolved(sit,k,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,k,o,p)),{sel:st.sel===o.id}):'';}).join('');
   if(st.edit&&st.sel){const so=objOf(sit,st.sel);if(so&&so.kind==='def'){const me=resolved(sit,k,so.id),an=angleStatic(sit,k,so,me)*Math.PI/180,L=0.95*sit.sym.size,kx=me.x-Math.sin(an)*L,ky=me.y+Math.cos(an)*L;
@@ -741,6 +761,7 @@ function renderCtx(){
   if(o.kind==='def'){const rr=S.sit.frames[S.frame].pos[id].r;h+=`<button data-rot-b="-45" aria-label="Girar a la izquierda">↺</button><button data-rot-b="45" aria-label="Girar a la derecha">↻</button><button data-rot-b="auto" class="${rr==null?'on':''}">Mirar al par</button>`;}
   const mi=moveInfo(S.sit,S.frame,id);
   if(mi){h+=`<span class="seg">`+STYLES.map(([v,l])=>`<button data-style="${v}" class="${mi.style===v?'on':''}">${l}</button>`).join('')+`</span>`;if(mi.bend)h+=`<button id="cStraight">Recta</button>`;
+    const oc=ordOf(S.sit,S.frame,id),mx=Math.min(6,Math.max(...slots(S.sit,S.frame))+1);h+=`<span class="lb">Orden:</span><span class="seg">`+Array.from({length:mx},(_,i)=>`<button data-ord="${i+1}" class="${oc===i+1?'on':''}">${i+1}</button>`).join('')+`</span>`;
     const cur=mi.color;h+=`<span class="lb">Color:</span>`+LCOL.map(c=>`<button class="sw ${cur===c?'on':''}" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')+`<button data-col="" class="${!cur?'on':''}">Auto</button>`;}
   h+=`<button id="cDel" class="danger">Eliminar</button>`;
   el.innerHTML=h;el.classList.remove('hidden');
@@ -748,6 +769,7 @@ function renderCtx(){
 $('#ctx').addEventListener('click',e=>{
   const st=e.target.closest('[data-style]');const f=S.sit.frames[S.frame];
   if(st){pushUndo();f.moves=f.moves||{};f.moves[S.sel]={...(f.moves[S.sel]||{}),style:st.dataset.style};commit();return;}
+  const ob=e.target.closest('[data-ord]');if(ob){pushUndo();f.moves=f.moves||{};const m={...(f.moves[S.sel]||{})};const v=+ob.dataset.ord;if(v===1)delete m.ord;else m.ord=v;f.moves[S.sel]=m;commit();return;}
   const cb=e.target.closest('[data-col]');if(cb){pushUndo();f.moves=f.moves||{};const m={...(f.moves[S.sel]||{})};if(cb.dataset.col)m.color=cb.dataset.col;else delete m.color;f.moves[S.sel]=m;commit();return;}
   if(e.target.id==='cStraight'){pushUndo();f.moves[S.sel]={...(f.moves[S.sel]||{}),bend:0};commit();return;}
   const vb=e.target.closest('[data-var]');if(vb){pushUndo();objOf(S.sit,S.sel).variant=vb.dataset.var;commit();return;}
@@ -786,7 +808,7 @@ function play(single){
   let k=S.frame+1;S.playing=true;S.sel=null;renderCtx();let t0=null;
   const tick=ts=>{
     if(!S.playing)return;if(t0===null){t0=ts;S.anim={k,t:0};renderSteps();}
-    const t=Math.min(1,(ts-t0)/(1500/S.speed));S.anim={k,t};renderBoard();
+    const t=Math.min(1,(ts-t0)/(1500/S.speed*Math.max(1,slots(S.sit,k).length*0.8)));S.anim={k,t};renderBoard();
     if(t>=1){S.frame=k;S.anim=null;renderBoard();
       if(!single&&k>=last&&S.loop){pauseT=setTimeout(()=>{if(!S.playing)return;S.frame=0;renderBoard();renderSteps();k=1;t0=null;pauseT=setTimeout(()=>{if(S.playing)raf=requestAnimationFrame(tick);},500/S.speed);},1400/S.speed);return;}
       if(single||k>=last){S.playing=false;renderSteps();return;}
@@ -813,7 +835,7 @@ function renderSide(){
   <label for="sFolder">Carpeta</label><select id="sFolder">${folderOptions(S.sit.folder)}</select>
   <label for="sDesc">Descripción de la situación</label><textarea id="sDesc" rows="8" placeholder="Objetivo, lecturas, claves de ejecución…">${esc(S.sit.desc)}</textarea>
   <label for="sNote" id="noteLbl">${S.frame===0?'Explicación de la posición inicial':'Explicación del paso '+S.frame}</label><textarea id="sNote" rows="4" placeholder="Qué pasa en este paso…">${esc(note)}</textarea>
-  <div class="hint"><b>Cómo se usa:</b> coloca a los jugadores en «Inicio». Pulsa <b>+ Paso</b> y arrastra a quien se mueve: la flecha se dibuja sola. Arrastra el balón hasta otro jugador para hacer un pase. Toca un jugador para cambiar el tipo de línea (bote, bloqueo…) o curvarla con el punto naranja. Los defensores miran solos a su par; para girarlos, arrastra el tirador naranja.</div>`;
+  <div class="hint"><b>Cómo se usa:</b> coloca a los jugadores en «Inicio». Pulsa <b>+ Paso</b> y arrastra a quien se mueve: la flecha se dibuja sola. Arrastra el balón hasta otro jugador para hacer un pase. Toca un jugador para cambiar el tipo de línea (bote, bloqueo…) o curvarla con el punto naranja. Los defensores miran solos a su par; para girarlos, arrastra el tirador naranja. Para que en un mismo paso un movimiento vaya después de otro, tócalo y elige su <b>Orden</b> (1, 2, 3…).</div>`;
 }
 $('#side').addEventListener('input',e=>{
   if(e.target.id==='sDesc')S.sit.desc=e.target.value;
@@ -1103,6 +1125,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 route();
 setTimeout(showInstall,1500);
+setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),500);}},location.hash.startsWith('#j=')||location.hash.startsWith('#v=')?500:900);
 }
 </script>
 </body>
