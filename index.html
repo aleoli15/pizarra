@@ -104,6 +104,7 @@ button.ghost{background:transparent;border-color:transparent}
 .ctx button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ctx .k{font-weight:700;padding:0 6px;font-size:13.5px}
 .ctx .lb{font-size:12px;color:var(--mut);padding-left:6px}
+.ctx .sw{width:34px;min-width:34px;min-height:34px;padding:0;border:2px solid #cbd5e1;border-radius:50%}.ctx .sw.on{outline:3px solid #f28c28;outline-offset:1px;background-clip:padding-box}
 .ctx input{width:64px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px}
 .ctx input.wide{width:180px}
 .side{width:310px;flex:none;background:#fff;border-left:1px solid var(--line);padding:14px calc(14px + var(--sr)) 14px 14px;overflow:auto;display:flex;flex-direction:column;gap:6px}
@@ -219,6 +220,7 @@ const PRESETS={
 function makeCourt(pk='blanca'){const p=PRESETS[pk];return {type:'half',orient:'top',three:true,paintOn:true,ftCircle:true,noCharge:true,center:true,lineW:0.08,preset:pk,floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside};}
 const DEF_SYM={attShape:'chip',attColor:'#1d4ed8',defShape:'arc',defColor:'#dc2626',size:1,lineColor:'#111827',lineW:0.08,ballColor:'#f28c28'};
 const KIND={att:'Atacante',def:'Defensor',ball:'Balón',coach:'Entrenador',cone:'Cono',text:'Texto'};
+const LCOL=['#111827','#ffffff','#dc2626','#2563eb','#16a34a','#ea580c','#7c3aed','#facc15'];
 const STYLES=[['move','Desplazamiento'],['dribble','Bote'],['pass','Pase'],['screen','Bloqueo'],['none','Sin línea']];
 const DEF_FOLDERS=[{id:'ataque',name:'Ataque'},{id:'defensa',name:'Defensa'},{id:'saques',name:'Saques'},{id:'ejercicios',name:'Ejercicios de entrenamiento'}];
 
@@ -296,7 +298,7 @@ function moveInfo(sit,k,id){
   }else{S={x:a.x,y:a.y};E={x:b.x,y:b.y};rs=0.5*s;re=0.52*s;}
   if(dist(S,E)<0.08)return null;
   const m=(sit.frames[k].moves||{})[id]||{};
-  return {S,E,style:m.style||defaultStyle(sit,k,id),bend:m.bend||0,rs,re};
+  return {S,E,style:m.style||defaultStyle(sit,k,id),bend:m.bend||0,rs,re,color:m.color||null};
 }
 function ctrl(S,E,bend){const dx=E.x-S.x,dy=E.y-S.y,len=Math.hypot(dx,dy)||1;return {x:(S.x+E.x)/2-dy/len*bend,y:(S.y+E.y)/2+dx/len*bend,nx:-dy/len,ny:dx/len};}
 function bez(S,C,E,t){const u=1-t;return {x:u*u*S.x+2*u*t*C.x+t*t*E.x,y:u*u*S.y+2*u*t*C.y+t*t*E.y};}
@@ -309,9 +311,9 @@ const ptsD=p=>'M'+p.map(q=>R(q.x)+' '+R(q.y)).join(' L');
 /* ---------- dibujo de líneas y símbolos ---------- */
 function arrowHead(p,col,ah){const c=cumLen(p),T=c[c.length-1],e=p[p.length-1],b=pointAt(p,c,Math.max(0,T-ah));let dx=e.x-b.x,dy=e.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const px=-dy,py=dx;return `<path d="M${R(e.x)} ${R(e.y)} L${R(e.x-dx*ah+px*ah*.55)} ${R(e.y-dy*ah+py*ah*.55)} L${R(e.x-dx*ah-px*ah*.55)} ${R(e.y-dy*ah-py*ah*.55)} Z" fill="${col}"/>`;}
 function shorten(p,b){const c=cumLen(p);return trimPts(p,0,Math.min(b,c[c.length-1]*0.5));}
-function lineSVG(S,E,bend,style,sym,rs,re,id){
+function lineSVG(S,E,bend,style,sym,rs,re,id,c){
   if(style==='none')return '';
-  const s=sym.size,col=sym.lineColor,w=R(sym.lineW*s),ah=0.34*s;
+  const s=sym.size,col=c||(sym.styleColors||{})[style]||sym.lineColor,w=R(sym.lineW*s),ah=0.34*s;
   const p=trimPts(curvePts(S,E,bend),rs,re);
   const base=`stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   let o='';
@@ -387,18 +389,18 @@ function boardInner(sit,st){
   let s=courtSVG(sit.court);const objs=sorted(sit),k=st.frame;
   if(st.anim){
     const {k:ak,t}=st.anim;
-    s+='<g opacity="0.3">'+objs.map(o=>{const mi=moveInfo(sit,ak,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re):'';}).join('')+'</g>';
+    s+='<g opacity="0.3">'+objs.map(o=>{const mi=moveInfo(sit,ak,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,null,mi.color):'';}).join('')+'</g>';
     s+=objs.map(o=>{const p=animPos(sit,ak,t,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleAnim(sit,ak,t,o,p))):'';}).join('');
     return s;
   }
   if(st.diagram){
-    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re):'';}).join('');
+    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,null,mi.color):'';}).join('');
     const kf=Math.max(0,k-1);s+=objs.map(o=>{const p=resolved(sit,kf,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,kf,o,p))):'';}).join('');
     return s;
   }
   if(k>0){
     s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);if(!mi||o.kind==='ball')return '';const p=resolved(sit,k-1,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,k-1,o,p)),{ghost:true}):'';}).join('');
-    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,st.edit?o.id:null):'';}).join('');
+    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,st.edit?o.id:null,mi.color):'';}).join('');
   }
   s+=objs.map(o=>{const p=resolved(sit,k,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,k,o,p)),{sel:st.sel===o.id}):'';}).join('');
   if(st.edit&&st.sel){const so=objOf(sit,st.sel);if(so&&so.kind==='def'){const me=resolved(sit,k,so.id),an=angleStatic(sit,k,so,me)*Math.PI/180,L=0.95*sit.sym.size,kx=me.x-Math.sin(an)*L,ky=me.y+Math.cos(an)*L;
@@ -577,13 +579,15 @@ function renderCtx(){
   if(o.kind==='text')h+=`<input id="cLabel" class="wide" value="${esc(o.label)}" maxlength="40" aria-label="Texto">`;
   if(o.kind==='def'){const rr=S.sit.frames[S.frame].pos[id].r;h+=`<button data-rot-b="-45" aria-label="Girar a la izquierda">↺</button><button data-rot-b="45" aria-label="Girar a la derecha">↻</button><button data-rot-b="auto" class="${rr==null?'on':''}">Mirar al par</button>`;}
   const mi=moveInfo(S.sit,S.frame,id);
-  if(mi){h+=`<span class="lb">Línea:</span>`+STYLES.map(([v,l])=>`<button data-style="${v}" class="${mi.style===v?'on':''}">${l}</button>`).join('');if(mi.bend)h+=`<button id="cStraight">Recta</button>`;}
+  if(mi){h+=`<span class="lb">Línea:</span>`+STYLES.map(([v,l])=>`<button data-style="${v}" class="${mi.style===v?'on':''}">${l}</button>`).join('');if(mi.bend)h+=`<button id="cStraight">Recta</button>`;
+    const cur=mi.color;h+=`<span class="lb">Color:</span>`+LCOL.map(c=>`<button class="sw ${cur===c?'on':''}" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')+`<button data-col="" class="${!cur?'on':''}">Auto</button>`;}
   h+=`<button id="cDel" class="danger">Eliminar</button>`;
   el.innerHTML=h;el.classList.remove('hidden');
 }
 $('#ctx').addEventListener('click',e=>{
   const st=e.target.closest('[data-style]');const f=S.sit.frames[S.frame];
   if(st){pushUndo();f.moves=f.moves||{};f.moves[S.sel]={...(f.moves[S.sel]||{}),style:st.dataset.style};commit();return;}
+  const cb=e.target.closest('[data-col]');if(cb){pushUndo();f.moves=f.moves||{};const m={...(f.moves[S.sel]||{})};if(cb.dataset.col)m.color=cb.dataset.col;else delete m.color;f.moves[S.sel]=m;commit();return;}
   if(e.target.id==='cStraight'){pushUndo();f.moves[S.sel]={...(f.moves[S.sel]||{}),bend:0};commit();return;}
   const rb=e.target.closest('[data-rot-b]');
   if(rb){const id=S.sel,old=clone(f.pos[id]);pushUndo();if(rb.dataset.rotB==='auto'){const q={...f.pos[id]};delete q.r;f.pos[id]=q;}else{const o=objOf(S.sit,id),cur=angleStatic(S.sit,S.frame,o,resolved(S.sit,S.frame,id));f.pos[id]={...f.pos[id],r:Math.round((cur+ +rb.dataset.rotB)/15)*15};}propagate(id,S.frame,old);commit();return;}
@@ -688,12 +692,15 @@ function aspectHTML(){
   <div class="lbl">Atacantes</div><div class="row">${seg('sym.attShape',[['chip','Chapa'],['solid','Círculo relleno'],['outline','Círculo'],['number','Solo número']],y.attShape)}${col('sym.attColor','Color',y.attColor)}</div>
   <div class="lbl">Defensores</div><div class="row">${seg('sym.defShape',[['arc','Arco orientado'],['x','Aspa'],['xnum','X + número'],['triangle','Triángulo'],['solid','Círculo relleno']],y.defShape)}${col('sym.defColor','Color',y.defColor)}</div>
   <div class="row">${col('sym.ballColor','Balón',y.ballColor)}${col('sym.lineColor','Flechas y textos',y.lineColor)}</div>
+  <div class="lbl">Color de cada tipo de línea</div>
+  <div class="row">${[['move','Desplazamiento'],['dribble','Bote'],['pass','Pase'],['screen','Bloqueo']].map(([k,l])=>col('sym.styleColors.'+k,l,(y.styleColors||{})[k]||y.lineColor)).join('')}<button data-samecol>Todas del color general</button></div>
+  <p class="note">Cada línea concreta también puede llevar su propio color: tócala en la pizarra y elige uno.</p>
   <div class="row">${rng('sym.size','Tamaño de símbolos',y.size,0.6,1.6,0.05)}${rng('sym.lineW','Grosor de flechas',y.lineW,0.04,0.16,0.01)}</div>
   <div class="legend" id="legend">${legendSVG(y,c)}</div></div>`;
 }
 $('#btnAspect').addEventListener('click',()=>{
   pushUndo();const before=JSON.stringify([S.sit.court,S.sit.sym]);
-  const set=(k,v)=>{const [a,b]=k.split('.');(a==='court'?S.sit.court:S.sit.sym)[b]=v;};
+  const set=(k,v)=>{const [a,b,c]=k.split('.');const o=a==='court'?S.sit.court:S.sit.sym;if(c){o[b]=o[b]||{};o[b][c]=v;}else o[b]=v;};
   const refresh=ov=>{renderBoard();ov.querySelector('#legend').innerHTML=legendSVG(S.sit.sym,S.sit.court);S.sit.updated=Date.now();scheduleSave();};
   modal({title:'Pista y símbolos',wide:true,html:aspectHTML(),
     buttons:[{label:'Restablecer',keep:true,onClick:ov=>{S.sit.court=clone(DB.defaults.court);S.sit.sym=clone(DB.defaults.sym);ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);}},
@@ -701,8 +708,9 @@ $('#btnAspect').addEventListener('click',()=>{
       {label:'Hecho',cls:'primary',value:true}],
     onOpen:ov=>{
       ov.querySelector('.mb').addEventListener('click',e=>{
+        if(e.target.closest('[data-samecol]')){delete S.sit.sym.styleColors;ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);return;}
         const pr=e.target.closest('[data-preset]');
-        if(pr){const p=PRESETS[pr.dataset.preset];Object.assign(S.sit.court,{floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside,preset:pr.dataset.preset});S.sit.sym.lineColor=p.symLine;ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);return;}
+        if(pr){const p=PRESETS[pr.dataset.preset];Object.assign(S.sit.court,{floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside,preset:pr.dataset.preset});S.sit.sym.lineColor=p.symLine;delete S.sit.sym.styleColors;ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);return;}
         const b=e.target.closest('[data-seg] [data-v]');if(!b)return;const k=b.parentNode.dataset.seg;set(k,b.dataset.v);
         b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
         if(k==='court.type')ov.querySelector('#orientRow').hidden=b.dataset.v!=='half';
