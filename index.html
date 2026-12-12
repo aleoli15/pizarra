@@ -129,7 +129,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver"><img class="sig" src="ao15-light.svg" alt="AO15">v28</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver"><img class="sig" src="ao15-light.svg" alt="AO15">v29</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -165,6 +165,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .tools button svg{width:28px;height:28px}
 .tools button.on{background:rgba(242,140,40,.14);color:var(--orgD);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--org)}
 .tools .cbarail{gap:4px;padding:8px 2px}
+.cbam{display:flex;flex-direction:column;gap:3px;margin-top:4px}.tools .cbam button{min-height:26px;padding:0;font-size:11px;border-radius:7px;background:#f2f2f7;color:var(--ink2);flex-direction:row;justify-content:center;width:100%}.tools .cbam button.on{background:#D8237C;color:#fff;font-weight:700}
 .tools .cbarail img{width:34px;height:34px;border-radius:9px;background:#111214;padding:3px;filter:grayscale(1) opacity(.55);transition:filter .2s}
 .tools .cbarail .sw2{width:30px;height:18px;border-radius:9px;background:#d1d1d6;position:relative;transition:background .2s}
 .tools .cbarail .sw2::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:7px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}
@@ -595,15 +596,18 @@ function ordBadges(sit,k){
 }
 let CBA_LOGO='cba-logo.png';
 fetch('cba-logo.png').then(r=>r.blob()).then(b=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b);})).then(u=>{CBA_LOGO=u;}).catch(()=>{});
+const cbaMode=sit=>sit.cba===true?'dark':(sit.cba||null);
 function themed(sit){
-  if(!sit.cba)return sit;const c=sit.court,y=sit.sym;
-  return {...sit,court:{...c,three:true,paintOn:true,ftCircle:true,noCharge:true,center:true,lineW:Math.max(0.06,c.lineW*0.9),floor:'#17171a',lines:'#D8237C',paint:'#2a1220',outside:'#0d0d0f'},
+  const m=cbaMode(sit);if(!m)return sit;const c=sit.court,y=sit.sym,lw=Math.max(0.06,c.lineW*0.9);
+  if(m==='light')return {...sit,court:{...c,three:true,paintOn:true,ftCircle:true,noCharge:true,center:true,lineW:lw,floor:'#ffffff',lines:'#D8237C',paint:'#fce8f1',outside:'#f4eef1'},
+    sym:{...y,attShape:'chip',attColor:'#D8237C',defColor:'#3a3a3c',ballColor:'#f28c28',lineColor:'#111214',styleColors:undefined}};
+  return {...sit,court:{...c,three:true,paintOn:true,ftCircle:true,noCharge:true,center:true,lineW:lw,floor:'#17171a',lines:'#D8237C',paint:'#2a1220',outside:'#0d0d0f'},
     sym:{...y,attShape:'chip',attColor:'#D8237C',defColor:'#c7c7cc',ballColor:'#f28c28',lineColor:'#ffffff',styleColors:undefined}};
 }
 function cbaLogoSVG(c){
   if(c.type==='blank'){const d=dims(c);return `<image href="${CBA_LOGO}" x="${d.w-3.2}" y="${d.h-3.2}" width="3" height="3" opacity="0.9"/>`;}
-  if(c.type==='full')return `<image href="${CBA_LOGO}" x="12.1" y="5.6" width="3.8" height="3.8" opacity="0.95"/>`;
-  const P=mapper(c),q=P(10.4,0),z=3.4;return `<image href="${CBA_LOGO}" x="${R(q[0]-z/2)}" y="${R(q[1]-z/2)}" width="${z}" height="${z}" opacity="0.9"/>`;
+  if(c.type==='full'){const z=3.2;return `<image href="${CBA_LOGO}" x="${14-z/2}" y="${7.5-z/2}" width="${z}" height="${z}" opacity="0.9"/>`;}
+  const P=mapper(c),q=P(14-0.88,0),z=1.62;return `<image href="${CBA_LOGO}" x="${R(q[0]-z/2)}" y="${R(q[1]-z/2)}" width="${z}" height="${z}" opacity="0.9"/>`;
 }
 function boardInner(sit,st){
   sit=themed(sit);
@@ -741,11 +745,12 @@ const TOOLS=[['select','Mover','<path d="M14 3v22M3 14h22M14 3l-3.5 3.5M14 3l3.5
   ['text','Texto','<text x="14" y="14" font-size="18" font-weight="700" text-anchor="middle" dy="0.36em" font-family="serif" fill="currentColor">T</text>']];
 function renderTools(){
   $('#tools').innerHTML=TOOLS.map(([k,l,ic])=>`<button data-tool="${k}" class="${S.tool===k?'on':''}"><svg viewBox="0 0 28 28">${ic}</svg><span>${l}</span></button>`).join('')+
-  `<hr><button data-cba class="cbarail ${S.sit&&S.sit.cba?'on':''}"><img src="cba-logo.png" alt=""><span>Modo CBA</span><i class="sw2"></i></button><hr><button data-quick="att"><svg viewBox="0 0 28 28"><circle cx="9" cy="10" r="5" fill="#1d4ed8"/><circle cx="19" cy="10" r="5" fill="#1d4ed8"/><circle cx="14" cy="19" r="5" fill="#1d4ed8"/></svg><span>+5 ataque</span></button><button data-quick="def"><svg viewBox="0 0 28 28"><path d="M5 6l6 6M11 6l-6 6M17 6l6 6M23 6l-6 6M11 16l6 6M17 16l-6 6" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/></svg><span>+5 defensa</span></button>`;
+  `<hr><div class="cbawrap"><button data-cba class="cbarail ${S.sit&&S.sit.cba?'on':''}"><img src="cba-logo.png" alt=""><span>Modo CBA</span><i class="sw2"></i></button>${S.sit&&S.sit.cba?`<div class="cbam"><button data-cbam="light" class="${cbaMode(S.sit)==='light'?'on':''}">Claro</button><button data-cbam="dark" class="${cbaMode(S.sit)==='dark'?'on':''}">Oscuro</button></div>`:''}</div><hr><button data-quick="att"><svg viewBox="0 0 28 28"><circle cx="9" cy="10" r="5" fill="#1d4ed8"/><circle cx="19" cy="10" r="5" fill="#1d4ed8"/><circle cx="14" cy="19" r="5" fill="#1d4ed8"/></svg><span>+5 ataque</span></button><button data-quick="def"><svg viewBox="0 0 28 28"><path d="M5 6l6 6M11 6l-6 6M17 6l6 6M23 6l-6 6M11 16l6 6M17 16l-6 6" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/></svg><span>+5 defensa</span></button>`;
 }
 $('#tools').addEventListener('click',e=>{
   const b=e.target.closest('[data-tool]');if(b){S.tool=b.dataset.tool;renderTools();return;}
   if(e.target.closest('[data-cba]')){toggleCBA();return;}
+  const cm=e.target.closest('[data-cbam]');if(cm){pushUndo();S.sit.cba=cm.dataset.cbam;DB.cbaPref=cm.dataset.cbam;renderTools();commit();return;}
   const q=e.target.closest('[data-quick]');if(q)quickFive(q.dataset.quick);
 });
 function pushUndo(){if(S.mode!=='edit')return;S.undo.push(JSON.stringify(S.sit));if(S.undo.length>80)S.undo.shift();}
@@ -1009,7 +1014,7 @@ $('#btnAspect').addEventListener('click',()=>{
 /* ---------- compartir ---------- */
 function b64u(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function unb64u(str){const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
-function shareable(sit){const r=n=>Math.round(n*100)/100;return {v:1,cba:!!sit.cba,title:sit.title,desc:sit.desc,court:sit.court,sym:sit.sym,objs:sit.objs,frames:sit.frames.map(f=>({pos:Object.fromEntries(Object.entries(f.pos).map(([k,p])=>[k,Object.assign({x:r(p.x),y:r(p.y)},p.h?{h:p.h}:{},p.r!=null?{r:p.r}:{})])),moves:f.moves||{},note:f.note||''}))};}
+function shareable(sit){const r=n=>Math.round(n*100)/100;return {v:1,cba:sit.cba||false,title:sit.title,desc:sit.desc,court:sit.court,sym:sit.sym,objs:sit.objs,frames:sit.frames.map(f=>({pos:Object.fromEntries(Object.entries(f.pos).map(([k,p])=>[k,Object.assign({x:r(p.x),y:r(p.y)},p.h?{h:p.h}:{},p.r!=null?{r:p.r}:{})])),moves:f.moves||{},note:f.note||''}))};}
 async function encodeSit(sit){
   const json=JSON.stringify(shareable(sit));
   if(window.CompressionStream){try{const st=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(st).arrayBuffer()));}catch(e){}}
@@ -1022,7 +1027,7 @@ async function decodeSit(code){
   return JSON.parse(json);
 }
 function fromShared(d){
-  return {id:'compartida',cba:!!d.cba,title:d.title||'',desc:d.desc||'',folder:null,court:Object.assign(makeCourt(),d.court),sym:Object.assign(clone(DEF_SYM),d.sym),objs:d.objs||[],frames:(d.frames&&d.frames.length?d.frames:[{pos:{},moves:{},note:''}]),created:Date.now(),updated:Date.now()};
+  return {id:'compartida',cba:d.cba||false,title:d.title||'',desc:d.desc||'',folder:null,court:Object.assign(makeCourt(),d.court),sym:Object.assign(clone(DEF_SYM),d.sym),objs:d.objs||[],frames:(d.frames&&d.frames.length?d.frames:[{pos:{},moves:{},note:''}]),created:Date.now(),updated:Date.now()};
 }
 function wrapText(t,max){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(w=>{if(!w)return;if((line+' '+w).trim().length>max){if(line)out.push(line);line=w;}else line=(line+' '+w).trim();});out.push(line);});while(out.length&&!out[out.length-1])out.pop();return out;}
 function sheetSVG(sit){
@@ -1202,7 +1207,7 @@ $('#btnEdit').addEventListener('click',()=>{const s=S.sit;openSit(s,'edit');});
 $('#btnBack').addEventListener('click',()=>{if(S.mode==='view'&&!document.body.classList.contains('ownview'))history.replaceState(null,'',location.href.split('#')[0]);showLibrary();});
 $('#title').addEventListener('input',e=>{S.sit.title=e.target.value;S.sit.updated=Date.now();scheduleSave();});
 $('#btnUndo').addEventListener('click',undo);
-function toggleCBA(){pushUndo();S.sit.cba=!S.sit.cba;$('#btnCBA').classList.toggle('on',!!S.sit.cba);renderTools();commit();toast(S.sit.cba?'Modo CBA activado en esta jugada':'Modo CBA desactivado');}
+function toggleCBA(){pushUndo();S.sit.cba=S.sit.cba?false:(DB.cbaPref||'dark');$('#btnCBA').classList.toggle('on',!!S.sit.cba);renderTools();commit();toast(S.sit.cba?'Modo CBA activado en esta jugada':'Modo CBA desactivado');}
 $('#btnCBA').addEventListener('click',toggleCBA);
 document.addEventListener('keydown',e=>{
   if(!S.sit||S.mode!=='edit'||$('.ov'))return;const tag=document.activeElement.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
