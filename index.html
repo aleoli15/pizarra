@@ -217,7 +217,7 @@ const PRESETS={
   negra:{name:'Pizarra negra',floor:'#1f2933',lines:'#e5e7eb',paint:'#2a3642',outside:'#151c23',symLine:'#f8fafc'}
 };
 function makeCourt(pk='blanca'){const p=PRESETS[pk];return {type:'half',orient:'top',three:true,paintOn:true,ftCircle:true,noCharge:true,center:true,lineW:0.08,preset:pk,floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside};}
-const DEF_SYM={attShape:'solid',attColor:'#1d4ed8',defShape:'x',defColor:'#dc2626',size:1,lineColor:'#111827',lineW:0.08,ballColor:'#f28c28'};
+const DEF_SYM={attShape:'chip',attColor:'#1d4ed8',defShape:'arc',defColor:'#dc2626',size:1,lineColor:'#111827',lineW:0.08,ballColor:'#f28c28'};
 const KIND={att:'Atacante',def:'Defensor',ball:'Balón',coach:'Entrenador',cone:'Cono',text:'Texto'};
 const STYLES=[['move','Desplazamiento'],['dribble','Bote'],['pass','Pase'],['screen','Bloqueo'],['none','Sin línea']];
 const DEF_FOLDERS=[{id:'ataque',name:'Ataque'},{id:'defensa',name:'Defensa'},{id:'saques',name:'Saques'},{id:'ejercicios',name:'Ejercicios de entrenamiento'}];
@@ -225,7 +225,7 @@ const DEF_FOLDERS=[{id:'ataque',name:'Ataque'},{id:'defensa',name:'Defensa'},{id
 /* ---------- almacenamiento ---------- */
 const KEY='pizarraTactica.v1';
 function defaultDB(){return {folders:clone(DEF_FOLDERS),sits:[],defaults:{court:makeCourt(),sym:clone(DEF_SYM)}};}
-function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);d.folders=d.folders||clone(DEF_FOLDERS);d.sits=d.sits||[];d.defaults=d.defaults||defaultDB().defaults;return d;}}catch(e){}return defaultDB();}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);d.folders=d.folders||clone(DEF_FOLDERS);d.sits=d.sits||[];d.defaults=d.defaults||defaultDB().defaults;if(!d.migr2){const y=d.defaults.sym;if(y.attShape==='solid')y.attShape='chip';if(y.defShape==='x')y.defShape='arc';d.migr2=1;}return d;}}catch(e){}return defaultDB();}
 let DB=load();
 let saveT;
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('No se ha podido guardar en este dispositivo');}}
@@ -330,16 +330,32 @@ function lineSVG(S,E,bend,style,sym,rs,re,id){
   }
   return id?`<g data-move="${id}">${o}<path d="${ptsD(p)}" stroke="transparent" stroke-width="0.6" fill="none"/></g>`:o;
 }
+function shade(h,f){const n=parseInt(h.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f));return '#'+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');}
+const A2=(dx,dy)=>Math.atan2(-dx,dy)*180/Math.PI;
+function autoAngle(sit,o,P,me){
+  const m=sit.objs.find(x=>x.kind==='att'&&x.label===o.label);let t=m&&P(m.id);
+  if(!t){const b=sit.objs.find(x=>x.kind==='ball');t=b&&P(b.id);}
+  if(!t||!me||dist(t,me)<0.05)return 0;return A2(t.x-me.x,t.y-me.y);
+}
+function angleStatic(sit,k,o,me){const raw=sit.frames[k]&&sit.frames[k].pos[o.id];if(raw&&raw.r!=null)return raw.r;return autoAngle(sit,o,id=>resolved(sit,k,id),me);}
+function angleAnim(sit,k,t,o,me){
+  const a=sit.frames[k-1].pos[o.id],b=sit.frames[k].pos[o.id];
+  if((a&&a.r!=null)||(b&&b.r!=null)){const A=angleStatic(sit,k-1,o,resolved(sit,k-1,o.id)),B=angleStatic(sit,k,o,resolved(sit,k,o.id));const d=((B-A+540)%360)-180;return A+d*ease(t);}
+  return autoAngle(sit,o,id=>animPos(sit,k,t,id),me);
+}
+const withA=(o,p,fa)=>p&&o.kind==='def'?{...p,a:fa()}:p;
 function symSVG(sit,o,p,opt={}){
   const y=sit.sym,s=y.size,lbl=esc(o.label||'');let g='';
   if(o.kind==='att'){const r=0.42*s;
-    if(y.attShape==='solid')g=`<circle r="${R(r)}" fill="${y.attColor}" stroke="#fff" stroke-width="${R(0.05*s)}"/><text dy="0.36em" fill="#fff" font-size="${R(0.5*s)}">${lbl}</text>`;
+    if(y.attShape==='chip')g=`<circle r="${R(0.47*s)}" fill="${shade(y.attColor,0.55)}"/><circle r="${R(0.35*s)}" fill="${y.attColor}" stroke="#fff" stroke-opacity="0.35" stroke-width="${R(0.03*s)}"/><text dy="0.36em" fill="#fff" font-size="${R(0.46*s)}">${lbl}</text>`;
+    else if(y.attShape==='solid')g=`<circle r="${R(r)}" fill="${y.attColor}" stroke="#fff" stroke-width="${R(0.05*s)}"/><text dy="0.36em" fill="#fff" font-size="${R(0.5*s)}">${lbl}</text>`;
     else if(y.attShape==='outline')g=`<circle r="${R(r)}" fill="#fff" stroke="${y.attColor}" stroke-width="${R(0.08*s)}"/><text dy="0.36em" fill="${y.attColor}" font-size="${R(0.5*s)}">${lbl}</text>`;
     else g=`<circle r="${R(r)}" fill="transparent"/><text dy="0.36em" fill="${y.attColor}" font-size="${R(0.7*s)}">${lbl}</text>`;}
-  else if(o.kind==='def'){const r=0.34*s;
-    if(y.defShape==='x')g=`<circle r="${R(r*1.3)}" fill="transparent"/><path d="M${R(-r)} ${R(-r)} L${R(r)} ${R(r)} M${R(r)} ${R(-r)} L${R(-r)} ${R(r)}" stroke="${y.defColor}" stroke-width="${R(0.12*s)}" stroke-linecap="round"/>`+(lbl?`<text dy="0.36em" fill="${y.defColor}" font-size="${R(0.34*s)}" x="${R(r*1.35)}" y="${R(r*0.95)}">${lbl}</text>`:'');
+  else if(o.kind==='def'){const r=0.34*s,a=R(p.a||0);
+    if(y.defShape==='arc'){const q=0.5*s;g=`<circle r="${R(0.5*s)}" fill="transparent"/><g transform="rotate(${a})"><path d="M${R(-q)} 0 A${R(q)} ${R(q)} 0 0 1 ${R(q)} 0" fill="none" stroke="${y.defColor}" stroke-width="${R(0.15*s)}" stroke-linecap="round"/><path d="M${R(-q*0.72)} ${R(-q*0.2)} L${R(-q*0.98)} ${R(q*0.32)} M${R(q*0.72)} ${R(-q*0.2)} L${R(q*0.98)} ${R(q*0.32)}" stroke="${y.defColor}" stroke-width="${R(0.09*s)}" stroke-linecap="round" opacity="0"/></g><text dy="0.36em" fill="${y.defColor}" font-size="${R(0.46*s)}">${lbl}</text>`;}
+    else if(y.defShape==='x')g=`<circle r="${R(r*1.3)}" fill="transparent"/><path d="M${R(-r)} ${R(-r)} L${R(r)} ${R(r)} M${R(r)} ${R(-r)} L${R(-r)} ${R(r)}" stroke="${y.defColor}" stroke-width="${R(0.12*s)}" stroke-linecap="round"/>`+(lbl?`<text dy="0.36em" fill="${y.defColor}" font-size="${R(0.34*s)}" x="${R(r*1.35)}" y="${R(r*0.95)}">${lbl}</text>`:'');
     else if(y.defShape==='xnum')g=`<circle r="${R(0.45*s)}" fill="transparent"/><text dy="0.36em" fill="${y.defColor}" font-size="${R(0.55*s)}">X${lbl}</text>`;
-    else if(y.defShape==='triangle')g=`<path d="M0 ${R(-r*1.45)} L${R(r*1.35)} ${R(r*0.95)} L${R(-r*1.35)} ${R(r*0.95)} Z" fill="#fff" stroke="${y.defColor}" stroke-width="${R(0.08*s)}" stroke-linejoin="round"/><text dy="0.36em" fill="${y.defColor}" font-size="${R(0.4*s)}" y="${R(r*0.25)}">${lbl}</text>`;
+    else if(y.defShape==='triangle')g=`<path transform="rotate(${a+180})" d="M0 ${R(-r*1.45)} L${R(r*1.35)} ${R(r*0.95)} L${R(-r*1.35)} ${R(r*0.95)} Z" fill="#fff" stroke="${y.defColor}" stroke-width="${R(0.08*s)}" stroke-linejoin="round"/><text dy="0.36em" fill="${y.defColor}" font-size="${R(0.4*s)}" y="${R(r*0.25)}">${lbl}</text>`;
     else g=`<circle r="${R(0.42*s)}" fill="${y.defColor}" stroke="#fff" stroke-width="${R(0.05*s)}"/><text dy="0.36em" fill="#fff" font-size="${R(0.5*s)}">${lbl}</text>`;}
   else if(o.kind==='ball'){const r=0.21*s;g=`<circle r="${R(r)}" fill="${y.ballColor}" stroke="#6b3410" stroke-width="${R(0.035*s)}"/><path d="M${R(-r)} 0 L${R(r)} 0 M0 ${R(-r)} L0 ${R(r)}" stroke="#6b3410" stroke-width="${R(0.025*s)}"/>`;}
   else if(o.kind==='coach'){const r=0.4*s;g=`<rect x="${R(-r)}" y="${R(-r)}" width="${R(2*r)}" height="${R(2*r)}" rx="${R(0.08*s)}" fill="#fff" stroke="${y.lineColor==='#ffffff'||y.lineColor==='#f8fafc'?'#111827':y.lineColor}" stroke-width="${R(0.07*s)}"/><text dy="0.36em" fill="#111827" font-size="${R(0.46*s)}">${lbl||'E'}</text>`;}
@@ -372,19 +388,21 @@ function boardInner(sit,st){
   if(st.anim){
     const {k:ak,t}=st.anim;
     s+='<g opacity="0.3">'+objs.map(o=>{const mi=moveInfo(sit,ak,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re):'';}).join('')+'</g>';
-    s+=objs.map(o=>{const p=animPos(sit,ak,t,o.id);return p?symSVG(sit,o,p):'';}).join('');
+    s+=objs.map(o=>{const p=animPos(sit,ak,t,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleAnim(sit,ak,t,o,p))):'';}).join('');
     return s;
   }
   if(st.diagram){
     s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re):'';}).join('');
-    const kf=Math.max(0,k-1);s+=objs.map(o=>{const p=resolved(sit,kf,o.id);return p?symSVG(sit,o,p):'';}).join('');
+    const kf=Math.max(0,k-1);s+=objs.map(o=>{const p=resolved(sit,kf,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,kf,o,p))):'';}).join('');
     return s;
   }
   if(k>0){
-    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);if(!mi||o.kind==='ball')return '';const p=resolved(sit,k-1,o.id);return p?symSVG(sit,o,p,{ghost:true}):'';}).join('');
+    s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);if(!mi||o.kind==='ball')return '';const p=resolved(sit,k-1,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,k-1,o,p)),{ghost:true}):'';}).join('');
     s+=objs.map(o=>{const mi=moveInfo(sit,k,o.id);return mi?lineSVG(mi.S,mi.E,mi.bend,mi.style,sit.sym,mi.rs,mi.re,st.edit?o.id:null):'';}).join('');
   }
-  s+=objs.map(o=>{const p=resolved(sit,k,o.id);return p?symSVG(sit,o,p,{sel:st.sel===o.id}):'';}).join('');
+  s+=objs.map(o=>{const p=resolved(sit,k,o.id);return p?symSVG(sit,o,withA(o,p,()=>angleStatic(sit,k,o,p)),{sel:st.sel===o.id}):'';}).join('');
+  if(st.edit&&st.sel){const so=objOf(sit,st.sel);if(so&&so.kind==='def'){const me=resolved(sit,k,so.id),an=angleStatic(sit,k,so,me)*Math.PI/180,L=0.95*sit.sym.size,kx=me.x-Math.sin(an)*L,ky=me.y+Math.cos(an)*L;
+    s+=`<g data-rot="${so.id}"><line x1="${R(me.x)}" y1="${R(me.y)}" x2="${R(kx)}" y2="${R(ky)}" stroke="#f28c28" stroke-width="0.05" stroke-dasharray="0.12 0.08"/><circle cx="${R(kx)}" cy="${R(ky)}" r="0.5" fill="transparent"/><circle cx="${R(kx)}" cy="${R(ky)}" r="0.19" fill="#fff" stroke="#f28c28" stroke-width="0.07"/><path d="M${R(kx-0.09)} ${R(ky)} a0.09 0.09 0 1 1 0.09 0.09" fill="none" stroke="#f28c28" stroke-width="0.04"/></g>`;}}
   if(st.edit&&st.sel&&k>0){const mi=moveInfo(sit,k,st.sel);if(mi){const C=ctrl(mi.S,mi.E,mi.bend);const M={x:(mi.S.x+mi.E.x)/2+C.nx*mi.bend/2,y:(mi.S.y+mi.E.y)/2+C.ny*mi.bend/2};
     s+=`<g data-handle="${st.sel}"><circle cx="${R(M.x)}" cy="${R(M.y)}" r="0.55" fill="transparent"/><circle cx="${R(M.x)}" cy="${R(M.y)}" r="0.2" fill="#f28c28" stroke="#fff" stroke-width="0.06"/></g>`;}}
   return s;
@@ -512,7 +530,7 @@ function deleteObj(id){
   S.sit.frames.forEach(f=>{Object.keys(f.pos).forEach(bid=>{const p=f.pos[bid];if(p&&p.h===id){const h=f.pos[id];f.pos[bid]={x:h.x+off,y:h.y-off};}});delete f.pos[id];if(f.moves)delete f.moves[id];});
   S.sit.objs=S.sit.objs.filter(o=>o.id!==id);S.sel=null;commit();
 }
-const same=(a,b)=>a&&b&&Math.abs(a.x-b.x)<1e-6&&Math.abs(a.y-b.y)<1e-6&&(a.h||null)===(b.h||null);
+const same=(a,b)=>a&&b&&Math.abs(a.x-b.x)<1e-6&&Math.abs(a.y-b.y)<1e-6&&(a.h||null)===(b.h||null)&&(a.r??null)===(b.r??null);
 function propagate(id,k,old){const np=S.sit.frames[k].pos[id];for(let j=k+1;j<S.sit.frames.length;j++){const pj=S.sit.frames[j].pos[id];if(same(pj,old))S.sit.frames[j].pos[id]=clone(np);else break;}}
 
 const svg=$('#board');
@@ -524,7 +542,8 @@ function renderBoard(){
 }
 svg.addEventListener('pointerdown',e=>{
   if(S.mode!=='edit'||S.playing||!S.sit)return;e.preventDefault();
-  const p=toSvg(e),hEl=e.target.closest('[data-handle]'),oEl=e.target.closest('[data-id]'),mEl=e.target.closest('[data-move]');
+  const p=toSvg(e),rEl=e.target.closest('[data-rot]'),hEl=e.target.closest('[data-handle]'),oEl=e.target.closest('[data-id]'),mEl=e.target.closest('[data-move]');
+  if(rEl){pushUndo();const id=rEl.dataset.rot;S.drag={type:'r',id,old:clone(S.sit.frames[S.frame].pos[id])};svg.setPointerCapture(e.pointerId);return;}
   if(hEl){pushUndo();S.drag={type:'h',id:hEl.dataset.handle};svg.setPointerCapture(e.pointerId);return;}
   if(oEl){const id=oEl.dataset.id,f=S.sit.frames[S.frame],rp=resolved(S.sit,S.frame,id);S.sel=id;pushUndo();S.drag={type:'o',id,old:clone(f.pos[id]),start:rp,off:{x:rp.x-p.x,y:rp.y-p.y},moved:false};svg.setPointerCapture(e.pointerId);renderBoard();renderCtx();return;}
   if(mEl){S.sel=mEl.dataset.move;renderBoard();renderCtx();return;}
@@ -533,11 +552,13 @@ svg.addEventListener('pointerdown',e=>{
 });
 svg.addEventListener('pointermove',e=>{
   const d=S.drag;if(!d)return;const p=toSvg(e),f=S.sit.frames[S.frame];
-  if(d.type==='o'){const np=clampP({x:p.x+d.off.x,y:p.y+d.off.y});if(!d.moved&&dist(np,d.start)<0.12)return;d.moved=true;f.pos[d.id]={x:np.x,y:np.y};renderBoard();}
+  if(d.type==='o'){const np=clampP({x:p.x+d.off.x,y:p.y+d.off.y});if(!d.moved&&dist(np,d.start)<0.12)return;d.moved=true;const keep=f.pos[d.id]&&f.pos[d.id].r;f.pos[d.id]={x:np.x,y:np.y};if(keep!=null)f.pos[d.id].r=keep;renderBoard();}
+  else if(d.type==='r'){const me=resolved(S.sit,S.frame,d.id);let an=A2(p.x-me.x,p.y-me.y);an=Math.round(an/15)*15;f.pos[d.id]={...f.pos[d.id],r:an};renderBoard();}
   else{const mi=moveInfo(S.sit,S.frame,d.id);if(!mi)return;const C=ctrl(mi.S,mi.E,0);const b=2*((p.x-C.x)*C.nx+(p.y-C.y)*C.ny);f.moves=f.moves||{};f.moves[d.id]={...(f.moves[d.id]||{}),bend:R(Math.abs(b)<0.25?0:b)};renderBoard();}
 });
 function endDrag(){
   const d=S.drag;if(!d)return;S.drag=null;const f=S.sit.frames[S.frame];
+  if(d.type==='r'){propagate(d.id,S.frame,d.old);commit();return;}
   if(d.type==='o'){
     if(!d.moved){S.undo.pop();f.pos[d.id]=d.old;renderBoard();renderCtx();return;}
     const o=objOf(S.sit,d.id);
@@ -554,6 +575,7 @@ function renderCtx(){
   const o=objOf(S.sit,id);let h=`<span class="k">${KIND[o.kind]}</span>`;
   if(['att','def','coach'].includes(o.kind))h+=`<input id="cLabel" value="${esc(o.label)}" maxlength="3" aria-label="Número">`;
   if(o.kind==='text')h+=`<input id="cLabel" class="wide" value="${esc(o.label)}" maxlength="40" aria-label="Texto">`;
+  if(o.kind==='def'){const rr=S.sit.frames[S.frame].pos[id].r;h+=`<button data-rot-b="-45" aria-label="Girar a la izquierda">↺</button><button data-rot-b="45" aria-label="Girar a la derecha">↻</button><button data-rot-b="auto" class="${rr==null?'on':''}">Mirar al par</button>`;}
   const mi=moveInfo(S.sit,S.frame,id);
   if(mi){h+=`<span class="lb">Línea:</span>`+STYLES.map(([v,l])=>`<button data-style="${v}" class="${mi.style===v?'on':''}">${l}</button>`).join('');if(mi.bend)h+=`<button id="cStraight">Recta</button>`;}
   h+=`<button id="cDel" class="danger">Eliminar</button>`;
@@ -563,6 +585,8 @@ $('#ctx').addEventListener('click',e=>{
   const st=e.target.closest('[data-style]');const f=S.sit.frames[S.frame];
   if(st){pushUndo();f.moves=f.moves||{};f.moves[S.sel]={...(f.moves[S.sel]||{}),style:st.dataset.style};commit();return;}
   if(e.target.id==='cStraight'){pushUndo();f.moves[S.sel]={...(f.moves[S.sel]||{}),bend:0};commit();return;}
+  const rb=e.target.closest('[data-rot-b]');
+  if(rb){const id=S.sel,old=clone(f.pos[id]);pushUndo();if(rb.dataset.rotB==='auto'){const q={...f.pos[id]};delete q.r;f.pos[id]=q;}else{const o=objOf(S.sit,id),cur=angleStatic(S.sit,S.frame,o,resolved(S.sit,S.frame,id));f.pos[id]={...f.pos[id],r:Math.round((cur+ +rb.dataset.rotB)/15)*15};}propagate(id,S.frame,old);commit();return;}
   if(e.target.id==='cDel')deleteObj(S.sel);
 });
 $('#ctx').addEventListener('focusin',e=>{if(e.target.id==='cLabel')pushUndo();});
@@ -621,7 +645,7 @@ function renderSide(){
   <label for="sFolder">Carpeta</label><select id="sFolder">${folderOptions(S.sit.folder)}</select>
   <label for="sDesc">Descripción de la situación</label><textarea id="sDesc" rows="8" placeholder="Objetivo, lecturas, claves de ejecución…">${esc(S.sit.desc)}</textarea>
   <label for="sNote" id="noteLbl">${S.frame===0?'Explicación de la posición inicial':'Explicación del paso '+S.frame}</label><textarea id="sNote" rows="4" placeholder="Qué pasa en este paso…">${esc(note)}</textarea>
-  <div class="hint"><b>Cómo se usa:</b> coloca a los jugadores en «Inicio». Pulsa <b>+ Paso</b> y arrastra a quien se mueve: la flecha se dibuja sola. Arrastra el balón hasta otro jugador para hacer un pase. Toca un jugador para cambiar el tipo de línea (bote, bloqueo…) o curvarla con el punto naranja.</div>`;
+  <div class="hint"><b>Cómo se usa:</b> coloca a los jugadores en «Inicio». Pulsa <b>+ Paso</b> y arrastra a quien se mueve: la flecha se dibuja sola. Arrastra el balón hasta otro jugador para hacer un pase. Toca un jugador para cambiar el tipo de línea (bote, bloqueo…) o curvarla con el punto naranja. Los defensores miran solos a su par; para girarlos, arrastra el tirador naranja.</div>`;
 }
 $('#side').addEventListener('input',e=>{
   if(e.target.id==='sDesc')S.sit.desc=e.target.value;
@@ -661,8 +685,8 @@ function aspectHTML(){
   <div class="row">${chk('court.three','Línea de 3',c.three)}${chk('court.paintOn','Zona',c.paintOn)}${chk('court.ftCircle','Círculo de tiros libres',c.ftCircle)}${chk('court.noCharge','Semicírculo de no carga',c.noCharge)}${chk('court.center','Círculo central',c.center)}</div>
   <div class="row">${rng('court.lineW','Grosor de líneas',c.lineW,0.04,0.16,0.01)}</div></div>
   <div class="sec"><h4>Simbología</h4>
-  <div class="lbl">Atacantes</div><div class="row">${seg('sym.attShape',[['solid','Círculo relleno'],['outline','Círculo'],['number','Solo número']],y.attShape)}${col('sym.attColor','Color',y.attColor)}</div>
-  <div class="lbl">Defensores</div><div class="row">${seg('sym.defShape',[['x','Aspa'],['xnum','X + número'],['triangle','Triángulo'],['solid','Círculo relleno']],y.defShape)}${col('sym.defColor','Color',y.defColor)}</div>
+  <div class="lbl">Atacantes</div><div class="row">${seg('sym.attShape',[['chip','Chapa'],['solid','Círculo relleno'],['outline','Círculo'],['number','Solo número']],y.attShape)}${col('sym.attColor','Color',y.attColor)}</div>
+  <div class="lbl">Defensores</div><div class="row">${seg('sym.defShape',[['arc','Arco orientado'],['x','Aspa'],['xnum','X + número'],['triangle','Triángulo'],['solid','Círculo relleno']],y.defShape)}${col('sym.defColor','Color',y.defColor)}</div>
   <div class="row">${col('sym.ballColor','Balón',y.ballColor)}${col('sym.lineColor','Flechas y textos',y.lineColor)}</div>
   <div class="row">${rng('sym.size','Tamaño de símbolos',y.size,0.6,1.6,0.05)}${rng('sym.lineW','Grosor de flechas',y.lineW,0.04,0.16,0.01)}</div>
   <div class="legend" id="legend">${legendSVG(y,c)}</div></div>`;
@@ -691,7 +715,7 @@ $('#btnAspect').addEventListener('click',()=>{
 /* ---------- compartir ---------- */
 function b64u(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function unb64u(str){const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
-function shareable(sit){const r=n=>Math.round(n*100)/100;return {v:1,title:sit.title,desc:sit.desc,court:sit.court,sym:sit.sym,objs:sit.objs,frames:sit.frames.map(f=>({pos:Object.fromEntries(Object.entries(f.pos).map(([k,p])=>[k,p.h?{x:r(p.x),y:r(p.y),h:p.h}:{x:r(p.x),y:r(p.y)}])),moves:f.moves||{},note:f.note||''}))};}
+function shareable(sit){const r=n=>Math.round(n*100)/100;return {v:1,title:sit.title,desc:sit.desc,court:sit.court,sym:sit.sym,objs:sit.objs,frames:sit.frames.map(f=>({pos:Object.fromEntries(Object.entries(f.pos).map(([k,p])=>[k,Object.assign({x:r(p.x),y:r(p.y)},p.h?{h:p.h}:{},p.r!=null?{r:p.r}:{})])),moves:f.moves||{},note:f.note||''}))};}
 async function encodeSit(sit){
   const json=JSON.stringify(shareable(sit));
   if(window.CompressionStream){try{const st=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(st).arrayBuffer()));}catch(e){}}
