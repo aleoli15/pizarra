@@ -105,7 +105,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v15</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v16</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -186,6 +186,8 @@ body:not(.viewing) .view-only{display:none!important}
 body:not(.ownview) .own-only{display:none!important}
 body.ownview .not-own{display:none!important}
 body.viewing.ownview #btnShare{display:inline-flex!important}
+body.recipient #btnBack,body.recipient #btnSave,body.recipient #btnEdit,body.recipient #btnShare,body.recipient .ibanner{display:none!important}
+.badlink{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);text-align:center;padding:30px}.badlink b{color:var(--ink);font-size:20px}
 @media (max-width:600px){.navback span{display:none}.vtitle,.title-in{max-width:46vw}.bar .r .iconbtn{min-width:40px;padding:0 6px}}
 @media (max-width:700px){.tools{width:64px}.tools button span{display:none}.timeline{flex-wrap:wrap}.steps{order:3;flex-basis:100%}.iconbtn .tx{display:none}}
 </style>
@@ -1005,7 +1007,7 @@ const stepsHTML=`<div class="isteps">
   <div class="istep"><b>3</b><span>Elige <strong>Añadir a pantalla de inicio</strong> <span class="ib">${I('addHome')}</span> y confirma con «Añadir».</span></div>
   <div class="istep"><b>4</b><span>Abre <strong>Pizarra</strong> desde el icono naranja: funciona como una app, a pantalla completa y sin conexión.</span></div></div>`;
 function showInstall(){
-  if(standalone)return;try{if(localStorage.getItem('pz.noInstall'))return;}catch(e){}
+  if(standalone||document.body.classList.contains('recipient'))return;try{if(localStorage.getItem('pz.noInstall'))return;}catch(e){}
   if(!isIOS&&!deferredPrompt)return;if($('.ibanner'))return;
   const b=document.createElement('div');b.className='ibanner';
   b.innerHTML=`<img src="icon-192.png" alt=""><div><b>Instala Pizarra</b><span>${isIOS?'Pulsa Compartir y luego «Añadir a pantalla de inicio».':'Tenla como app en tu pantalla de inicio.'}</span></div>${deferredPrompt?'<button class="primary" data-i="go">Instalar</button>':'<button data-i="how">Cómo</button>'}<button class="iconbtn dark" data-i="x" aria-label="Cerrar">${I('close')}</button>`;
@@ -1074,7 +1076,9 @@ document.addEventListener('keydown',e=>{
 });
 async function route(){
   const h=location.hash;
-  if(h.startsWith('#v=')){try{openSit(await decodeSit(h.slice(3)),'view');return;}catch(e){toast('El enlace no es válido o está incompleto');}}
+  if(h.startsWith('#v=')){document.body.classList.add('recipient');try{openSit(await decodeSit(h.slice(3)),'view');}catch(e){$('#library').classList.add('hidden');$('#editor').classList.add('hidden');document.body.insertAdjacentHTML('beforeend','<div class="badlink"><b>El enlace no se puede abrir</b>Pide que te lo vuelvan a enviar completo.</div>');}return;}
+  if(document.body.classList.contains('recipient'))return;
+  if(!window.__pzSync)import('./sync.js').catch(()=>{});
   if(S.view!=='library'||!S.sit)showLibrary();
 }
 window.addEventListener('hashchange',route);
@@ -1089,6 +1093,5 @@ route();
 setTimeout(showInstall,1500);
 }
 </script>
-<script type="module" src="sync.js"></script>
 </body>
 </html>
