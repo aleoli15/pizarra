@@ -58,6 +58,9 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .lib-main{flex:1;display:flex;overflow:hidden}
 .sidebar{width:280px;flex:none;background:#f2f2f7;border-right:.5px solid var(--hair);display:flex;flex-direction:column;padding:calc(10px + var(--st) + var(--topx)) 0 calc(10px + var(--sb)) var(--sl)}
 .sb-head{padding:10px 18px 14px}
+.acct{display:flex;align-items:center;gap:8px;background:transparent;padding:6px 0 0;min-height:30px;font-size:13px;color:var(--mut);text-align:left}
+.acct .dot{width:9px;height:9px;border-radius:5px;background:#c7c7cc;flex:none}.acct.ok .dot{background:#34c759}.acct.saving .dot,.acct.off .dot{background:#ff9f0a}.acct.bad .dot{background:#ff3b30}
+.form{display:flex;flex-direction:column;gap:10px}.form .err{color:var(--red);font-size:14px;min-height:18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.02em}
 .brand svg{width:34px;height:34px;border-radius:9px;box-shadow:0 1px 3px #0002}
 .folders{flex:1;overflow:auto;padding:0 12px;display:flex;flex-direction:column;gap:2px}
@@ -94,15 +97,15 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:70px 20px}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 @media (max-width:760px){.sidebar{width:220px}}
-@media (max-width:560px){.lib-main{flex-direction:column}.sidebar{width:auto;padding-bottom:0}.folders{flex-direction:row;overflow-x:auto;padding-bottom:8px}.folders h4,.sb-foot,.sb-invite{display:none}.fitem{width:auto;white-space:nowrap}}
+@media (max-width:560px){.lib-main{flex-direction:column}.sidebar{width:auto;padding-bottom:0}.folders{flex-direction:row;overflow-x:auto;padding-bottom:8px}.folders h4,.sb-foot,.sb-invite{display:none}.fitem{width:auto;white-space:nowrap;flex:none;min-height:38px;background:#fff;border-radius:19px}.fitem .n{margin-left:4px}.sb-head{padding-bottom:6px}.lib-scroll{padding-left:14px;padding-right:14px}.grid{grid-template-columns:1fr 1fr;gap:12px}.largetitle{font-size:28px}.searchf{width:auto;flex:1}.lib-body .bar{grid-template-columns:1fr}.lib-body .bar .l{display:none}}
 </style>
 <section id="library" class="view">
   <div class="lib-main">
     <aside class="sidebar">
-      <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div></div>
+      <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div><button id="btnAcct" class="acct"><span class="dot"></span><span id="acctTxt">Sin sesión · solo en este dispositivo</span></button></div>
       <div class="folders" id="folders"></div>
       <div class="sb-invite"><button id="btnInvite" class="iconbtn"><i data-ic="users"></i>Invitar a un compañero</button></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v14</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v15</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -180,6 +183,10 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .steps button.has-note::after{content:"";display:inline-block;width:6px;height:6px;border-radius:3px;background:var(--org);margin-left:6px;vertical-align:middle}
 body.viewing .edit-only{display:none!important}
 body:not(.viewing) .view-only{display:none!important}
+body:not(.ownview) .own-only{display:none!important}
+body.ownview .not-own{display:none!important}
+body.viewing.ownview #btnShare{display:inline-flex!important}
+@media (max-width:600px){.navback span{display:none}.vtitle,.title-in{max-width:46vw}.bar .r .iconbtn{min-width:40px;padding:0 6px}}
 @media (max-width:700px){.tools{width:64px}.tools button span{display:none}.timeline{flex-wrap:wrap}.steps{order:3;flex-basis:100%}.iconbtn .tx{display:none}}
 </style>
 <section id="editor" class="view hidden">
@@ -190,7 +197,8 @@ body:not(.viewing) .view-only{display:none!important}
       <button id="btnUndo" class="iconbtn edit-only" aria-label="Deshacer"><i data-ic="undo"></i></button>
       <button id="btnAspect" class="iconbtn edit-only" aria-label="Pista y símbolos"><i data-ic="sliders"></i></button>
       <button id="btnInfo" class="iconbtn" aria-label="Descripción"><i data-ic="sidebar"></i></button>
-      <button id="btnSave" class="iconbtn accent view-only"><i data-ic="down"></i>Guardar</button>
+      <button id="btnEdit" class="iconbtn own-only" aria-label="Editar"><i data-ic="edit"></i></button>
+      <button id="btnSave" class="iconbtn accent view-only not-own"><i data-ic="down"></i>Guardar</button>
       <button id="btnShare" class="iconbtn edit-only" aria-label="Compartir"><i data-ic="share"></i></button>
     </div>
   </header>
@@ -330,6 +338,7 @@ const ICONS={chevL:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"
  tray:'<path d="M4 13l2.5-7.5h11L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',archive:'<rect x="3.5" y="4" width="17" height="4.5" rx="1.5"/><path d="M5 8.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5M10 12.5h4"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>',shareIOS:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 10H5.5A1.5 1.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-7a1.5 1.5 0 0 0-1.5-1.5H18"/>',addHome:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
+ edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
  more:'<circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/>',folderPlus:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10.5v6M9 13.5h6"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const I=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
 document.querySelectorAll('i[data-ic]').forEach(e=>e.innerHTML=I(e.dataset.ic));
@@ -354,10 +363,10 @@ const DEF_FOLDERS=[{id:'ataque',name:'Ataque'},{id:'defensa',name:'Defensa'},{id
 /* ---------- almacenamiento ---------- */
 const KEY='pizarraTactica.v1';
 function defaultDB(){return {folders:clone(DEF_FOLDERS),sits:[],defaults:{court:makeCourt(),sym:clone(DEF_SYM)}};}
-function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);d.folders=d.folders||clone(DEF_FOLDERS);d.sits=d.sits||[];d.defaults=d.defaults||defaultDB().defaults;if(!d.migr2){const y=d.defaults.sym;if(y.attShape==='solid')y.attShape='chip';if(y.defShape==='x')y.defShape='arc';d.migr2=1;}const ds=d.defaults.sym;ds.ballStyle=ds.ballStyle||'seams';ds.coachStyle=ds.coachStyle||'chip';ds.lineSet=ds.lineSet||'classic';return d;}}catch(e){}return defaultDB();}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);d.folders=d.folders||clone(DEF_FOLDERS);d.sits=d.sits||[];d.deleted=d.deleted||{};d.defaults=d.defaults||defaultDB().defaults;if(!d.migr2){const y=d.defaults.sym;if(y.attShape==='solid')y.attShape='chip';if(y.defShape==='x')y.defShape='arc';d.migr2=1;}const ds=d.defaults.sym;ds.ballStyle=ds.ballStyle||'seams';ds.coachStyle=ds.coachStyle||'chip';ds.lineSet=ds.lineSet||'classic';return d;}}catch(e){}return defaultDB();}
 let DB=load();
 let saveT;
-function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('No se ha podido guardar en este dispositivo');}}
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('No se ha podido guardar en este dispositivo');}if(window.__pzSync)window.__pzSync.onSave();}
 function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
 
 /* ---------- estado ---------- */
@@ -611,9 +620,9 @@ $('#grid').addEventListener('click',async e=>{
     if(r&&r.f!==undefined){if(r.f!==s.folder){s.folder=r.f||null;s.updated=Date.now();saveNow();}renderLibrary();}
     if(r==='dup'){const c=clone(s);c.id=uid();c.title=s.title+' (copia)';c.created=c.updated=Date.now();DB.sits.push(c);saveNow();renderLibrary();toast('Situación duplicada');}
     if(r==='share')shareSit(s);
-    if(r==='del'&&await confirmDlg('Eliminar situación','¿Eliminar «'+esc(s.title)+'»? No se puede deshacer.')){DB.sits=DB.sits.filter(x=>x!==s);saveNow();renderLibrary();}
+    if(r==='del'&&await confirmDlg('Eliminar situación','¿Eliminar «'+esc(s.title)+'»? No se puede deshacer.')){DB.sits=DB.sits.filter(x=>x!==s);DB.deleted=DB.deleted||{};DB.deleted[s.id]=Date.now();saveNow();renderLibrary();}
     return;}
-  const c=e.target.closest('[data-s]');if(c)openSit(DB.sits.find(x=>x.id===c.dataset.s),'edit');
+  const c=e.target.closest('[data-s]');if(c)openSit(DB.sits.find(x=>x.id===c.dataset.s),isPhone()?'own':'edit');
 });
 $('#search').addEventListener('input',renderLibrary);
 $('#sort').addEventListener('change',renderLibrary);
@@ -1014,19 +1023,47 @@ $('#btnInvite').addEventListener('click',()=>{
     onOpen:async ov=>{try{await loadQR();const q=qrcode(0,'M');q.addData(APP_URL);q.make();ov.querySelector('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});}catch(e){ov.querySelector('#qr').innerHTML='<span class="note">Sin conexión: comparte el enlace.</span>';}}});
 });
 
+/* ---------- cuenta y sincronización ---------- */
+let SY={user:null,status:'out',msg:''};
+window.__pz={
+  db:()=>DB,
+  replaceSit:(loc,rs)=>{Object.keys(loc).forEach(k=>delete loc[k]);Object.assign(loc,rs);},
+  changed:()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}
+    if(!$('#library').classList.contains('hidden'))renderLibrary();
+    else if(S.sit&&!S.drag&&!S.playing){S.frame=Math.min(S.frame,S.sit.frames.length-1);renderBoard();renderSteps();}},
+  onSync:st=>{SY=st;const b=$('#btnAcct');b.className='acct '+(st.user?st.status:'');$('#acctTxt').textContent=st.user?(st.user+' · '+st.msg):'Sin sesión · solo en este dispositivo';const o=$('#acctState');if(o)o.textContent=st.msg;}
+};
+$('#btnAcct').addEventListener('click',()=>{
+  const sy=window.__pzSync;
+  if(!sy){toast('Sin conexión con la nube. Inténtalo con internet.');return;}
+  if(SY.user){modal({title:'Tu cuenta',html:`<div class="form"><div class="istep"><b>${I('user')}</b><span><strong>${esc(SY.user)}</strong><br><span class="note" id="acctState">${esc(SY.msg)}</span></span></div><p class="note">Tus jugadas se guardan en la nube y aparecen en todos los dispositivos donde entres con esta cuenta.</p></div>`,
+    buttons:[{label:'Cerrar',value:null},{label:'Cerrar sesión',cls:'danger',keep:true,onClick:async ov=>{if(await confirmDlg('Cerrar sesión','Las jugadas se quedan en este dispositivo y en la nube. Dejarán de sincronizarse aquí hasta que vuelvas a entrar.','Cerrar sesión')){await sy.logout();ov.remove();toast('Sesión cerrada');}}}]});return;}
+  modal({title:'Entrar',html:`<div class="form"><p style="margin:0">Entra con tu cuenta para tener tus jugadas en el iPad y en el móvil. Si es la primera vez, pulsa «Crear cuenta».</p>
+    <input class="in" id="aEm" type="email" placeholder="Correo" autocomplete="email" autocapitalize="off">
+    <input class="in" id="aPw" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
+    <div class="err" id="aErr"></div></div>`,
+    buttons:[{label:'Cancelar',value:null},{label:'Entrar',cls:'primary',keep:true,onClick:async ov=>{const r=await sy.login(ov.querySelector('#aEm').value,ov.querySelector('#aPw').value);if(r)ov.querySelector('#aErr').textContent=r;else{ov.remove();toast('Sesión iniciada: sincronizando tus jugadas');}}},
+      {label:'Crear cuenta',keep:true,onClick:async ov=>{const r=await sy.register(ov.querySelector('#aEm').value,ov.querySelector('#aPw').value);if(r)ov.querySelector('#aErr').textContent=r;else{ov.remove();toast('Cuenta creada: tus jugadas ya se guardan en la nube');}}},
+      {label:'He olvidado la contraseña',keep:true,onClick:async ov=>{const em=ov.querySelector('#aEm').value;if(!em){ov.querySelector('#aErr').textContent='Escribe tu correo primero.';return;}const r=await sy.reset(em);ov.querySelector('#aErr').textContent=r||'Te hemos enviado un correo para cambiarla.';}}],
+    onOpen:ov=>setTimeout(()=>ov.querySelector('#aEm').focus(),100)});
+});
+
 /* ---------- navegación ---------- */
+const isPhone=()=>Math.min(screen.width,screen.height)<600;
 function openSit(sit,mode){
+  const own=mode==='own';if(own)mode='view';document.body.classList.toggle('ownview',own);
   stop();S.sit=sit;S.mode=mode;S.frame=0;S.sel=null;S.undo=[];S.tool='select';S.anim=null;
   document.body.classList.toggle('viewing',mode==='view');
   $('#library').classList.add('hidden');const ed=$('#editor');ed.classList.remove('hidden','back');ed.classList.remove('enter');void ed.offsetWidth;ed.classList.add('enter');
   $('#title').value=sit.title;$('#vTitle').textContent=sit.title||'Situación compartida';
-  $('#btnBack span').textContent=mode==='view'?'Mi pizarra':'Biblioteca';
+  $('#btnBack span').textContent=mode==='view'&&!own?'Mi pizarra':'Biblioteca';
   S.loop=false;if(mode==='view')S.sideOpen=window.innerWidth>1050;
   renderTools();renderBoard();renderSteps();renderSide();renderCtx();
   if(mode==='view'&&sit.frames.length>1){S.loop=true;setTimeout(()=>{if(S.sit===sit&&!S.playing)play(false);},800);}
 }
-function showLibrary(){stop();saveNow();S.sit=null;document.body.classList.remove('viewing');$('#editor').classList.add('hidden');const lb=$('#library');lb.classList.remove('hidden','back');void lb.offsetWidth;lb.classList.add('back');renderLibrary();}
-$('#btnBack').addEventListener('click',()=>{if(S.mode==='view')history.replaceState(null,'',location.href.split('#')[0]);showLibrary();});
+function showLibrary(){stop();saveNow();S.sit=null;document.body.classList.remove('viewing','ownview');$('#editor').classList.add('hidden');const lb=$('#library');lb.classList.remove('hidden','back');void lb.offsetWidth;lb.classList.add('back');renderLibrary();}
+$('#btnEdit').addEventListener('click',()=>{const s=S.sit;openSit(s,'edit');});
+$('#btnBack').addEventListener('click',()=>{if(S.mode==='view'&&!document.body.classList.contains('ownview'))history.replaceState(null,'',location.href.split('#')[0]);showLibrary();});
 $('#title').addEventListener('input',e=>{S.sit.title=e.target.value;S.sit.updated=Date.now();scheduleSave();});
 $('#btnUndo').addEventListener('click',undo);
 document.addEventListener('keydown',e=>{
@@ -1052,5 +1089,6 @@ route();
 setTimeout(showInstall,1500);
 }
 </script>
+<script type="module" src="sync.js"></script>
 </body>
 </html>
