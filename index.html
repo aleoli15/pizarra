@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 button.primary{background:var(--org);color:#fff;font-weight:600}
 button.danger{color:var(--red)}
 button.ghost{background:transparent}
+svg,svg text{letter-spacing:0}
 i[data-ic]{display:inline-flex;font-style:normal}
 i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
 .hidden{display:none!important}
@@ -96,7 +97,7 @@ i[data-ic] svg,.ic{width:24px;height:24px;flex:none}
     <aside class="sidebar">
       <div class="sb-head"><div class="brand"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#f28c28"/><path d="M72 512V400a184 184 0 0 1 368 0v112" stroke="#fff" stroke-opacity=".35" stroke-width="15" fill="none"/><text x="256" y="268" text-anchor="middle" dy=".36em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="290" fill="#fff">P</text><circle cx="350" cy="172" r="31" fill="#1c1c1e"/></svg>Pizarra</div></div>
       <div class="folders" id="folders"></div>
-      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v11</span></div>
+      <div class="sb-foot"><button id="btnBackup" class="iconbtn"><i data-ic="archive"></i>Copia de seguridad</button><span id="ver">v12</span></div>
     </aside>
     <main class="lib-body">
       <div class="bar">
@@ -243,7 +244,33 @@ body:not(.viewing) .view-only{display:none!important}
 .lbl{font-size:13px;font-weight:500;color:var(--mut);margin-top:10px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .presets button{min-height:34px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);border-radius:17px}
-.legend{background:#f2f2f7;border-radius:12px;padding:6px;margin-top:10px}
+.legend{background:#fff;border-radius:14px;padding:8px;margin-top:12px}
+.md.custom{width:min(1060px,100%);height:min(760px,100%)}
+.md.custom .mb{flex:1;overflow:hidden;padding:14px}
+.cz{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;height:100%}
+.pvw{display:flex;flex-direction:column;min-height:0}
+.pvbox{flex:1;min-height:0;background:#e5e5ea;border-radius:16px;padding:12px;display:flex}
+.pvbox svg{width:100%;height:100%;filter:drop-shadow(0 2px 10px rgba(0,0,0,.1))}
+.pvbox text,.legend g text{font-family:-apple-system,sans-serif;font-weight:700;text-anchor:middle}
+.opts{overflow:auto;padding-right:4px;-webkit-overflow-scrolling:touch}
+.grp{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.grp h4{margin:0 0 10px;font-size:15px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-bottom:6px}
+.tile{background:#f2f2f7;border-radius:12px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;font-weight:500;color:var(--ink2);min-height:0}
+.tile svg{width:100%;height:58px;display:block}
+.tile.on{background:#fff;box-shadow:0 0 0 2.5px var(--org);color:var(--ink);font-weight:600}
+.tile:active{opacity:1;transform:scale(.95)}
+.cols{display:flex;flex-wrap:wrap;gap:10px 14px;margin:10px 0 4px}
+.cpick{display:flex;align-items:center;gap:7px;font-size:14px}
+.cpick input{width:30px;height:30px;border:0;border-radius:15px;padding:0;background:none;overflow:hidden}
+.cpick input::-webkit-color-swatch-wrapper{padding:0}.cpick input::-webkit-color-swatch{border:0;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{min-height:34px;border-radius:17px;font-size:14px;font-weight:500;padding:0 14px;background:#f2f2f7}
+.chip.on{background:var(--org);color:#fff}
+.rng{display:flex;align-items:center;gap:12px;font-size:14px;margin-top:10px}
+.rng span{flex:none;width:170px;color:var(--ink2)}
+.rng input{flex:1;accent-color:var(--org)}
+@media (max-width:760px){.md.custom{height:100%}.cz{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.pvbox{height:220px;flex:none}.pvw .legend{display:none}}
 .legend svg{width:100%;display:block}
 .toast{position:fixed;left:50%;top:calc(70px + var(--st) + var(--topx));transform:translateX(-50%);background:rgba(255,255,255,.9);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);font-weight:500;font-size:15px;padding:12px 20px;border-radius:24px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.06);max-width:90%;text-align:center;animation:toastIn .35s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes toastIn{from{transform:translateX(-50%) translateY(-20px);opacity:0}}
@@ -495,14 +522,14 @@ function boardInner(sit,st){
 function thumbSVG(sit){return `<svg viewBox="${viewBox(sit.court)}" preserveAspectRatio="xMidYMid meet"><style>text{font-family:-apple-system,sans-serif;font-weight:700;text-anchor:middle}</style>${boardInner(sit,{frame:sit.frames.length>1?1:0,diagram:true})}</svg>`;}
 
 /* ---------- ventanas ---------- */
-function modal({title,html='',buttons=[],wide=false,onOpen,alert=false}){
+function modal({title,html='',buttons=[],wide=false,onOpen,alert=false,cls=''}){
   return new Promise(res=>{
     const ov=document.createElement('div');ov.className='ov';
     const isCancel=b=>(b.value===null||b.value===false)&&!b.keep&&!b.get;
     const left=alert?null:buttons.find(isCancel),right=alert?null:buttons.find(b=>/primary/.test(b.cls||''));
     const rest=alert?buttons.slice().sort((x,y)=>isCancel(x)-isCancel(y)):buttons.filter(b=>b!==left&&b!==right);
     ov.innerHTML=alert?`<div class="md alert" role="alertdialog"><h3>${esc(title)}</h3><div class="mb">${html}</div><div class="mf"></div></div>`
-      :`<div class="md${wide?' wide':''}" role="dialog"><div class="mh"><div class="l"></div><h3>${esc(title)}</h3><div class="r"></div></div><div class="mb">${html}</div><div class="mf"></div></div>`;
+      :`<div class="md${wide?' wide':''}${cls?' '+cls:''}" role="dialog"><div class="mh"><div class="l"></div><h3>${esc(title)}</h3><div class="r"></div></div><div class="mb">${html}</div><div class="mf"></div></div>`;
     let closing=false;
     const done=v=>{if(closing)return;closing=true;ov.style.transition='opacity .16s';ov.style.opacity='0';setTimeout(()=>ov.remove(),160);res(v);};
     const mk=(b,where)=>{const el=document.createElement('button');el.textContent=b.label;el.className=(b.cls||'')+(alert&&isCancel(b)?' strong':'');el.onclick=()=>{if(b.keep){b.onClick&&b.onClick(ov);return;}done(b.get?b.get(ov):(b.value!==undefined?b.value:true));};where.appendChild(el);};
@@ -768,53 +795,83 @@ function legendSVG(sym,court){
   s+=symSVG(sit,{id:'n2',kind:'cone',variant:'disc'},{x:19.6,y:4.5})+`<text x="20.6" y="4.5" fill="${sym.lineColor}" font-size="0.6" font-family="sans-serif" dy="0.36em">Chino</text>`;
   return `<svg viewBox="0 0 24 ${R(yy+1.2)}" style="font-weight:700"><style>text{text-anchor:start}g text{text-anchor:middle;font-family:sans-serif;font-weight:700}</style>${s}</svg>`;
 }
+function demoSit(sit){
+  const c=sit.court,d=dims(c);
+  let P;if(c.type==='blank')P=(dd,l)=>[d.w/2+l,1.5+dd];else P=c.type==='half'?mapper(c):mapper(c,'left');
+  const at=(dd,l)=>{const q=P(dd,l);return {x:q[0],y:q[1]};};
+  const objs=[{id:'a1',kind:'att',label:'1'},{id:'a2',kind:'att',label:'2'},{id:'a3',kind:'att',label:'3'},{id:'a4',kind:'att',label:'4'},{id:'d1',kind:'def',label:'1'},{id:'d2',kind:'def',label:'2'},{id:'d3',kind:'def',label:'3'},{id:'b',kind:'ball'},{id:'k',kind:'cone'},{id:'e',kind:'coach',label:'E'}];
+  const f0={a1:at(8.6,0),a2:at(6.4,-5.4),a3:at(6.4,5.4),a4:at(2.4,-3.4),d1:at(7.3,0),d2:at(5.4,-4.4),d3:at(5.5,4.4),b:{x:0,y:0,h:'a1'},k:at(10.5,-5.5),e:at(10.6,5.8)};
+  const f1=clone(f0);f1.a2=at(3.2,-1.2);f1.d2=at(3.6,-2.4);f1.b={x:0,y:0,h:'a3'};f1.a1=at(8.2,-2.2);f1.a4=at(6.2,-3.2);
+  return {court:c,sym:sit.sym,objs,frames:[{pos:f0,moves:{}},{pos:f1,moves:{a4:{style:'screen'},a1:{style:'dribble'}}}]};
+}
+function previewSVG(){
+  const s=S.sit.objs.length>=3?S.sit:demoSit(S.sit),k=S.sit.objs.length>=3?Math.max(S.frame,Math.min(1,s.frames.length-1)):1;
+  return `<svg viewBox="${viewBox(S.sit.court)}" preserveAspectRatio="xMidYMid meet">${boardInner(s,{frame:k})}</svg>`;
+}
 function aspectHTML(){
   const c=S.sit.court,y=S.sit.sym;
-  const seg=(k,opts,v)=>`<div class="seg" data-seg="${k}">${opts.map(([a,b])=>`<button data-v="${a}" class="${v===a?'on':''}">${b}</button>`).join('')}</div>`;
-  const col=(k,l,v)=>`<label><input type="color" data-k="${k}" value="${v}">${l}</label>`;
-  const chk=(k,l,v)=>`<label><input type="checkbox" data-k="${k}" ${v?'checked':''}>${l}</label>`;
-  const rng=(k,l,v,a,b,st)=>`<label>${l}<input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
-  return `<div class="sec"><h4>Pista</h4>
-  ${seg('court.type',[['half','Medio campo'],['full','Campo completo'],['blank','Pizarra libre']],c.type)}
-  <div id="orientRow" ${c.type!=='half'?'hidden':''}>${seg('court.orient',[['top','Canasta arriba'],['bottom','Canasta abajo']],c.orient)}</div>
-  <div class="lbl">Estilos rápidos</div>
-  <div class="presets">${Object.entries(PRESETS).map(([k,p])=>`<button data-preset="${k}" style="background:${p.floor};color:${p.lines==='#ffffff'||p.lines==='#f8fafc'||p.lines==='#e5e7eb'?p.lines:'#1f2937'}">${p.name}</button>`).join('')}</div>
-  <div class="row">${col('court.floor','Suelo',c.floor)}${col('court.lines','Líneas',c.lines)}${col('court.paint','Zona',c.paint)}${col('court.outside','Exterior',c.outside)}</div>
-  <div class="row">${chk('court.three','Línea de 3',c.three)}${chk('court.paintOn','Zona',c.paintOn)}${chk('court.ftCircle','Círculo de tiros libres',c.ftCircle)}${chk('court.noCharge','Semicírculo de no carga',c.noCharge)}${chk('court.center','Círculo central',c.center)}</div>
-  <div class="row">${rng('court.lineW','Grosor de líneas',c.lineW,0.04,0.16,0.01)}</div></div>
-  <div class="sec"><h4>Simbología</h4>
-  <div class="lbl">Atacantes</div><div class="row">${seg('sym.attShape',[['chip','Chapa'],['solid','Círculo relleno'],['outline','Círculo'],['number','Solo número']],y.attShape)}${col('sym.attColor','Color',y.attColor)}</div>
-  <div class="lbl">Defensores</div><div class="row">${seg('sym.defShape',[['arc','Arco orientado'],['x','Aspa'],['xnum','X + número'],['triangle','Triángulo'],['solid','Círculo relleno']],y.defShape)}${col('sym.defColor','Color',y.defColor)}</div>
-  <div class="lbl">Balón</div><div class="row">${seg('sym.ballStyle',[['seams','Con costuras'],['flat','Liso']],y.ballStyle||'seams')}${col('sym.ballColor','Color',y.ballColor)}</div>
-  <div class="lbl">Entrenador</div><div class="row">${seg('sym.coachStyle',[['chip','Chapa'],['square','Cuadrado'],['whistle','Silbato']],y.coachStyle||'chip')}</div>
-  <div class="lbl">Estilo de líneas</div><div class="row">${seg('sym.lineSet',[['classic','Clásicas'],['thin','Finas']],y.lineSet||'classic')}<button data-actcol>Colores por acción</button></div>
-  <div class="row">${col('sym.lineColor','Color general de flechas y textos',y.lineColor)}</div>
-  <div class="lbl">Color de cada tipo de línea</div>
-  <div class="row">${[['move','Desplazamiento'],['dribble','Bote'],['pass','Pase'],['screen','Bloqueo'],['shot','Tiro'],['handoff','Mano a mano']].map(([k,l])=>col('sym.styleColors.'+k,l,(y.styleColors||{})[k]||y.lineColor)).join('')}<button data-samecol>Todas del color general</button></div>
-  <p class="note">Cada línea concreta también puede llevar su propio color: tócala en la pizarra y elige uno.</p>
-  <div class="row">${rng('sym.size','Tamaño de símbolos',y.size,0.6,1.6,0.05)}${rng('sym.lineW','Grosor de flechas',y.lineW,0.04,0.16,0.01)}</div>
-  <div class="legend" id="legend">${legendSVG(y,c)}</div></div>`;
+  const tiles=(k,opts,v,draw)=>`<div class="tiles" data-seg="${k}">${opts.map(([a,b])=>`<button data-v="${a}" class="tile ${v===a?'on':''}">${draw(a)}<span>${b}</span></button>`).join('')}</div>`;
+  const col=(k,l,v)=>`<label class="cpick"><input type="color" data-k="${k}" value="${v}"><span>${l}</span></label>`;
+  const tog=(k,l,v)=>`<button class="chip ${v?'on':''}" data-tog="${k}">${l}</button>`;
+  const rng=(k,l,v,a,b,st)=>`<label class="rng"><span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
+  const courtT=o=>{const cc={...c,...o,lineW:Math.max(c.lineW,0.12)};return `<svg viewBox="${viewBox(cc)}" preserveAspectRatio="xMidYMid meet">${courtSVG(cc)}</svg>`;};
+  const symT=(kind,k,v,extra={})=>{const sy={...y,size:1,[k]:v};const fs={sym:sy,court:c,objs:[],frames:[]};return `<svg viewBox="-1 -1 2 2"><circle r="1" fill="${c.floor}"/>${symSVG(fs,{id:'t',kind,label:kind==='coach'?'E':'4',...extra},{x:0,y:0.05,a:0})}</svg>`;};
+  const lineT=v=>{const sy={...y,size:1,lineSet:v};return `<svg viewBox="0 0 6 3"><rect width="6" height="3" rx=".3" fill="${c.floor}"/>${lineSVG({x:.5,y:.9},{x:5.4,y:.9},0,'move',sy,0,0)}${lineSVG({x:.5,y:2.1},{x:5.4,y:2.1},0,'pass',sy,0,0)}</svg>`;};
+  const SC=[['move','Desplaz.'],['dribble','Bote'],['pass','Pase'],['screen','Bloqueo'],['shot','Tiro'],['handoff','Mano a mano']];
+  return `
+  <div class="grp"><h4>Pista</h4>
+   ${tiles('court.type',[['half','Medio campo'],['full','Campo completo'],['blank','Pizarra libre']],c.type,v=>courtT({type:v,orient:'top'}))}
+   ${c.type==='half'?`<div class="lbl">Orientación</div>${tiles('court.orient',[['top','Canasta arriba'],['bottom','Canasta abajo']],c.orient,v=>courtT({type:'half',orient:v}))}`:''}
+  </div>
+  <div class="grp"><h4>Estilo de pista</h4>
+   <div class="tiles">${Object.entries(PRESETS).map(([k,p])=>`<button class="tile ${c.preset===k?'on':''}" data-preset="${k}">${courtT({type:'half',orient:'top',floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside})}<span>${p.name}</span></button>`).join('')}</div>
+   <div class="cols">${col('court.floor','Suelo',c.floor)}${col('court.lines','Líneas',c.lines)}${col('court.paint','Zona',c.paint)}${col('court.outside','Exterior',c.outside)}</div>
+   ${c.type!=='blank'?`<div class="lbl">Marcas de la pista</div><div class="chips">${tog('court.three','Línea de 3',c.three)}${tog('court.paintOn','Zona',c.paintOn)}${tog('court.ftCircle','Círculo de tiros libres',c.ftCircle)}${tog('court.noCharge','No carga',c.noCharge)}${tog('court.center','Círculo central',c.center)}</div>
+   ${rng('court.lineW','Grosor de las líneas',c.lineW,0.04,0.16,0.01)}`:''}
+  </div>
+  <div class="grp"><h4>Atacantes</h4>
+   ${tiles('sym.attShape',[['chip','Chapa'],['solid','Relleno'],['outline','Contorno'],['number','Número']],y.attShape,v=>symT('att','attShape',v))}
+   <div class="cols">${col('sym.attColor','Color',y.attColor)}</div>
+  </div>
+  <div class="grp"><h4>Defensores</h4>
+   ${tiles('sym.defShape',[['arc','Arco'],['x','Aspa'],['xnum','X + nº'],['triangle','Triángulo'],['solid','Relleno']],y.defShape,v=>symT('def','defShape',v))}
+   <div class="cols">${col('sym.defColor','Color',y.defColor)}</div>
+  </div>
+  <div class="grp"><h4>Balón y entrenador</h4>
+   ${tiles('sym.ballStyle',[['seams','Con costuras'],['flat','Liso']],y.ballStyle||'seams',v=>symT('ball','ballStyle',v))}
+   <div class="cols">${col('sym.ballColor','Color del balón',y.ballColor)}</div>
+   ${tiles('sym.coachStyle',[['chip','Chapa'],['square','Cuadrado'],['whistle','Silbato']],y.coachStyle||'chip',v=>symT('coach','coachStyle',v))}
+   ${rng('sym.size','Tamaño de los símbolos',y.size,0.6,1.6,0.05)}
+  </div>
+  <div class="grp"><h4>Líneas de acción</h4>
+   ${tiles('sym.lineSet',[['classic','Clásicas'],['thin','Finas']],y.lineSet||'classic',lineT)}
+   <div class="chips"><button class="chip" data-actcol>Un color por acción</button><button class="chip" data-samecol>Todas del mismo color</button></div>
+   <div class="cols">${col('sym.lineColor','General',y.lineColor)}${SC.map(([k,l])=>col('sym.styleColors.'+k,l,(y.styleColors||{})[k]||y.lineColor)).join('')}</div>
+   ${rng('sym.lineW','Grosor de las flechas',y.lineW,0.04,0.16,0.01)}
+   <p class="note">Cada línea concreta puede llevar su propio color: tócala en la pizarra.</p>
+  </div>`;
 }
 $('#btnAspect').addEventListener('click',()=>{
   pushUndo();const before=JSON.stringify([S.sit.court,S.sit.sym]);
   const set=(k,v)=>{const [a,b,c]=k.split('.');const o=a==='court'?S.sit.court:S.sit.sym;if(c){o[b]=o[b]||{};o[b][c]=v;}else o[b]=v;};
-  const refresh=ov=>{renderBoard();ov.querySelector('#legend').innerHTML=legendSVG(S.sit.sym,S.sit.court);S.sit.updated=Date.now();scheduleSave();};
-  modal({title:'Pista y símbolos',wide:true,html:aspectHTML(),
-    buttons:[{label:'Restablecer',keep:true,onClick:ov=>{S.sit.court=clone(DB.defaults.court);S.sit.sym=clone(DB.defaults.sym);ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);}},
-      {label:'Usar en nuevas situaciones',keep:true,onClick:()=>{DB.defaults={court:clone(S.sit.court),sym:clone(S.sit.sym)};saveNow();toast('Guardado como predeterminado');}},
+  const light=ov=>{ov.querySelector('#pv').innerHTML=previewSVG();ov.querySelector('#legend').innerHTML=legendSVG(S.sit.sym,S.sit.court);renderBoard();S.sit.updated=Date.now();scheduleSave();};
+  const full=ov=>{const op=ov.querySelector('#opts'),st=op.scrollTop;op.innerHTML=aspectHTML();op.scrollTop=st;light(ov);};
+  modal({title:'Pista y símbolos',cls:'custom',html:`<div class="cz"><div class="pvw"><div class="pvbox" id="pv">${previewSVG()}</div><div class="legend" id="legend">${legendSVG(S.sit.sym,S.sit.court)}</div></div><div class="opts" id="opts">${aspectHTML()}</div></div>`,
+    buttons:[{label:'Restablecer',keep:true,onClick:ov=>{S.sit.court=clone(DB.defaults.court);S.sit.sym=clone(DB.defaults.sym);full(ov);}},
+      {label:'Usar en nuevas situaciones',keep:true,onClick:()=>{DB.defaults={court:clone(S.sit.court),sym:clone(S.sit.sym)};saveNow();toast('Guardado como estilo predeterminado');}},
       {label:'Hecho',cls:'primary',value:true}],
     onOpen:ov=>{
-      ov.querySelector('.mb').addEventListener('click',e=>{
-        if(e.target.closest('[data-actcol]')){S.sit.sym.styleColors={move:'#111827',dribble:'#ea580c',pass:'#2563eb',screen:'#16a34a',shot:'#dc2626',handoff:'#7c3aed'};ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);return;}
-        if(e.target.closest('[data-samecol]')){delete S.sit.sym.styleColors;ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);return;}
+      const op=ov.querySelector('#opts');
+      op.addEventListener('click',e=>{
+        if(e.target.closest('[data-actcol]')){S.sit.sym.styleColors={move:'#111827',dribble:'#ea580c',pass:'#2563eb',screen:'#16a34a',shot:'#dc2626',handoff:'#7c3aed'};full(ov);return;}
+        if(e.target.closest('[data-samecol]')){delete S.sit.sym.styleColors;full(ov);return;}
         const pr=e.target.closest('[data-preset]');
-        if(pr){const p=PRESETS[pr.dataset.preset];Object.assign(S.sit.court,{floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside,preset:pr.dataset.preset});S.sit.sym.lineColor=p.symLine;delete S.sit.sym.styleColors;ov.querySelector('.mb').innerHTML=aspectHTML();refresh(ov);return;}
-        const b=e.target.closest('[data-seg] [data-v]');if(!b)return;const k=b.parentNode.dataset.seg;set(k,b.dataset.v);
-        b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-        if(k==='court.type')ov.querySelector('#orientRow').hidden=b.dataset.v!=='half';
-        refresh(ov);
+        if(pr){const p=PRESETS[pr.dataset.preset];Object.assign(S.sit.court,{floor:p.floor,lines:p.lines,paint:p.paint,outside:p.outside,preset:pr.dataset.preset});S.sit.sym.lineColor=p.symLine;delete S.sit.sym.styleColors;full(ov);return;}
+        const tg=e.target.closest('[data-tog]');if(tg){const [a,b]=tg.dataset.tog.split('.');S.sit.court[b]=!S.sit.court[b];full(ov);return;}
+        const b=e.target.closest('[data-seg] [data-v]');if(!b)return;set(b.parentNode.dataset.seg,b.dataset.v);full(ov);
       });
-      ov.querySelector('.mb').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value);refresh(ov);});
+      op.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.type==='range'?+e.target.value:e.target.value);if(/^court\.(floor|lines|paint|outside)$/.test(k))S.sit.court.preset=null;light(ov);});
+      op.addEventListener('change',e=>{if(e.target.dataset.k)full(ov);});
     }}).then(()=>{if(JSON.stringify([S.sit.court,S.sit.sym])===before)S.undo.pop();commit();});
 });
 
